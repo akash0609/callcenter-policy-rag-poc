@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets & local env
+.env
+.env.local
+
+# Generated runtime artifacts & local databases
+artifacts/runtime/
+*.db
+*.db-journal
+*.db-wal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local archives, old venv, raw PDFs, and personal files (keep lean repo with data/index.json)
+learning_track/
+from chatgpt/
+data/occ_handbook/
+data/occ_probe/
+Akash_Gadiya_Resume_*.docx
+*.docx
+

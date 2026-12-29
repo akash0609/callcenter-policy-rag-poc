@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FDE &amp; AI Strategist Master Guide — Call-Center Policy RAG POC</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #f0f4fa;
+      --border: #d9e1ef;
+      --text: #162033;
+      --muted: #52627c;
+      --accent: #2563eb;
+      --accent-soft: #e8f0fe;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --purple: #6d28d9;
+      --purple-soft: #f3e8ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #17233b;
+      --border: #263554;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #60a5fa;
+      --accent-soft: #172a4d;
+      --teal: #2dd4bf;
+      --teal-soft: #103235;
+      --amber: #fbbf24;
+      --amber-soft: #36280d;
+      --red: #f87171;
+      --red-soft: #3b171b;
+      --green: #4ade80;
+      --green-soft: #123120;
+      --purple: #c084fc;
+      --purple-soft: #2b1a46;
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Progress bar */
+    #progress {
+      position: fixed;
+      top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.toc {
+        position: relative !important;
+        height: auto !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    /* Sidebar TOC */
+    nav.toc {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 22px 16px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .toc-group {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 12px 0 4px 8px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s;
+      display: block;
+    }
+    nav.toc a:hover, nav.toc a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .theme-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Main content */
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 34px 90px;
+    }
+    @media (max-width: 640px) { main { padding: 18px 16px 70px; } }
+
+    .hero {
+      background: linear-gradient(135deg, var(--accent) 0%, #1d4ed8 45%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 34px 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 1.95rem; line-height: 1.22; }
+    .hero p { margin: 0; font-size: 1.02rem; opacity: 0.94; max-width: 720px; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .hstat {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .hstat b { display: block; font-size: 1.25rem; line-height: 1.2; }
+    .hstat span { font-size: 0.76rem; opacity: 0.88; }
+
+    section {
+      margin-bottom: 36px;
+      scroll-margin-top: 22px;
+    }
+    h2.sec-title {
+      font-size: 1.42rem;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sec-lead { color: var(--muted); margin: 8px 0 18px; font-size: 0.97rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.06rem; }
+    .card p:last-child { margin-bottom: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 760px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 13px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+      font-size: 0.92rem;
+    }
+    .callout.teal { border-color: var(--teal); background: var(--teal-soft); }
+    .callout.amber { border-color: var(--amber); background: var(--amber-soft); }
+    .callout.green { border-color: var(--green); background: var(--green-soft); }
+    .callout.purple { border-color: var(--purple); background: var(--purple-soft); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .b-blue { background: var(--accent-soft); color: var(--accent); border-color: rgba(37,99,235,0.25); }
+    .b-teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(13,148,136,0.25); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(180,83,9,0.25); }
+    .b-green { background: var(--green-soft); color: var(--green); border-color: rgba(21,128,61,0.25); }
+    .b-red { background: var(--red-soft); color: var(--red); border-color: rgba(185,28,28,0.25); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); border-color: rgba(109,40,217,0.25); }
+
+    /* Code */
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+    pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+    /* SVG Diagram wrapper */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 14px 0;
+      box-shadow: var(--shadow);
+    }
+    .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .diagram-caption {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* File explorer cards */
+    .file-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .file-head {
+      padding: 11px 14px;
+      background: var(--surface-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .file-body { padding: 12px 14px; font-size: 0.89rem; }
+    .file-body .pitch {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--teal-soft);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    /* Interactive Stage Stepper */
+    .stepper-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .step-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .step-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .step-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    /* Accordions (Interview Q&A) */
+    details.qa {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    details.qa summary {
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.qa summary::-webkit-details-marker { display: none; }
+    details.qa summary::after {
+      content: "+";
+      font-size: 1.15rem;
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    details.qa[open] summary::after { content: "−"; }
+    details.qa[open] summary { background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .qa-body { padding: 14px 16px; font-size: 0.9rem; }
+    .qa-intent {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    /* Glossary Search */
+    .search-bar {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      margin-bottom: 14px;
+    }
+    .search-bar:focus { outline: none; border-color: var(--accent); }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+    .g-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+    }
+    .g-term { font-weight: 800; color: var(--accent); font-size: 0.93rem; }
+    .g-def { font-size: 0.84rem; margin: 5px 0; }
+    .g-use { font-size: 0.78rem; color: var(--muted); }
+
+    /* AWS tabs */
+    .aws-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .aws-panel { display: none; }
+    .aws-panel.active { display: block; }
+
+    /* Checklist */
+    .checklist { list-style: none; padding: 0; margin: 10px 0; }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist input[type="checkbox"] { margin-top: 4px; accent-color: var(--teal); transform: scale(1.1); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div id="progress"></div>
+  <div class="layout">
+    <nav class="toc" aria-label="Guide Navigation">
+      <div class="brand">
+        <span>FDE &amp; AI Guide</span>
+        <button class="theme-btn" id="themeBtn" type="button">Dark</button>
+      </div>
+      <div class="brand-sub">Call-Center Policy RAG POC</div>
+
+      <div class="toc-group">Big Picture</div>
+      <a href="#intro">1. Start Here: What is This?</a>
+      <a href="#why-rag">2. Why RAG &amp; Alternatives</a>
+      <a href="#architecture">3. End-to-End Architecture</a>
+      <a href="#no-llm">4. How It Answers Without an LLM</a>
+
+      <div class="toc-group">Deep Dive</div>
+      <a href="#repo">5. Repo Structure &amp; Every .py File</a>
+      <a href="#walkthrough">6. Trace One Query Step-by-Step</a>
+      <a href="#alternatives">7. Design Alternatives &amp; Tradeoffs</a>
+
+      <div class="toc-group">Career &amp; Cloud</div>
+      <a href="#fde-playbook">8. Reusable FDE Blueprint</a>
+      <a href="#glossary">9. Plain-English Jargon Decoder</a>
+      <a href="#interviews">10. Interview Q&amp;A Bank</a>
+      <a href="#aws">11. Deploying This on AWS Cloud</a>
+      <a href="#run-poc">12. How to Run This POC Locally</a>
+    </nav>
+
+    <main>
+      <div class="hero">
+        <div class="hero-tag">COMPLETE LAYMAN → ARCHITECT GUIDE</div>
+        <h1>Call-Center Policy RAG POC:<br/>From Zero to Cracking FDE &amp; AI Strategist Interviews</h1>
+        <p>Everything you need to understand, explain, defend, and deploy this project on AWS—written in plain English first, with sharp interview phrasing and reusable patterns for any future client POC.</p>
+        <div class="hero-stats">
+          <div class="hstat"><b>1,492</b><span>Clean indexed chunks</span></div>
+          <div class="hstat"><b>23 / 27</b><span>Indexed PDFs (4 flagged)</span></div>
+          <div class="hstat"><b>100%</b><span>Hit@5 &amp; Abstention</span></div>
+          <div class="hstat"><b>100%</b><span>PII &amp; Injection Block</span></div>
+          <div class="hstat"><b>17.5 ms</b><span>Median latency (P50)</span></div>
+        </div>
+      </div>
+
+      <!-- SECTION 1 -->
+      <section id="intro">
+        <h2 class="sec-title"><span class="sec-num">1</span> Start Here: What is an FDE &amp; What is This POC?</h2>
+        <p class="sec-lead">Before touching a single technical term, nail the business story—because interviewers judge whether you solve <em>real problems</em>, not just build shiny demos.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>What is a Forward Deployed Engineer (FDE)?</h3>
+            <p>An <strong>FDE</strong> sits right between the engineering team and the client. Unlike a traditional engineer who only builds internal features, an FDE:</p>
+            <ul>
+              <li>Walks into a messy real-world problem (data isn't clean, APIs aren't ready, compliance says "no cloud yet").</li>
+              <li>Ships a <strong>working, safe, measurable proof-of-concept (POC)</strong> fast—proving business value.</li>
+              <li>Designs it cleanly enough that it can <strong>graduate to production</strong> without being thrown away.</li>
+              <li>Speaks two languages: <em>business ROI</em> to executives and <em>system architecture</em> to engineers.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>What is This POC's Goal?</h3>
+            <p><strong>The business problem:</strong> Imagine a bank call-center specialist on a live call with a frustrated customer asking about credit denials or fee rules. The bank has <strong>~30,000 policy documents</strong>. Searching them manually makes calls slow (high <strong>AHT — Average Handle Time</strong>) and causes wrong answers (compliance risk + repeat calls, hurting <strong>FCR — First-Call Resolution</strong>).</p>
+            <p><strong>Our solution:</strong> An AI assistant that retrieves the <em>exact right policy paragraph</em>, checks permissions, redacts customer PII, answers with page citations, says <em>"I don't know — escalate"</em> when unsure, and learns from agent feedback.</p>
+          </div>
+        </div>
+
+        <div class="callout amber">
+          <strong>Why are we using OCC Handbook PDFs instead of real Chase policies?</strong>
+          In banking, you <em>never</em> drop confidential internal policies into a laptop POC or unapproved AI API. We used the public <strong>OCC (Office of the Comptroller of the Currency) Comptroller's Handbook</strong>—27 real US banking regulatory PDFs (~9.5 MB)—as a safe stand-in. It even has real-world messiness like mixed legacy vs. current rules (<code>ALLL</code> vs. <code>ACL/CECL</code>), Table of Contents noise, and 4 cover-letter PDFs that yielded no text—great realism to highlight in an interview!
+        </div>
+
+        <div class="card">
+          <h3>Your 30-Second Elevator Pitch (Memorize This!)</h3>
+          <p><em>"I built a production-structured, provenance-first banking call-center RAG pipeline. Instead of stopping at a basic PDF chatbot, I implemented the eight things regulated enterprises actually need before shipping: SHA-256 data provenance, hybrid BM25 + vector search with role-based access control, PII redaction and prompt-injection guardrails, calibrated abstention so it won't hallucinate, strict citation verification, structured audit logging, a SQLite human-in-the-loop feedback loop, and an automated CI evaluation gate. It runs end-to-end offline in ~17 ms using a Ports-and-Adapters design, so swapping to AWS Bedrock, OpenSearch, and FastAPI requires zero rewrites to business logic."</em></p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="why-rag">
+        <h2 class="sec-title"><span class="sec-num">2</span> Why RAG is Useful Here (and Alternatives)</h2>
+        <p class="sec-lead">Think of a standard LLM as a smart student taking a <strong>closed-book exam</strong> from memory. <strong>RAG (Retrieval-Augmented Generation)</strong> turns it into an <strong>open-book exam</strong>: look up the exact pages first, then answer strictly from what you just read—and quote the page number.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Approach</th>
+                <th>Plain-English Analogy</th>
+                <th>Pros</th>
+                <th>Why It Fails (or Fits) for 30,000 Bank Policies</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pure LLM</strong><br/><span class="badge b-red">Wrong here</span></td>
+                <td>Closed-book exam from memory</td>
+                <td>Instant setup, fluent answers</td>
+                <td>Doesn't know private bank rules; confidently invents wrong policies (<strong>hallucination</strong>); no page citations; fails compliance audits.</td>
+              </tr>
+              <tr>
+                <td><strong>Fine-Tuning</strong><br/><span class="badge b-amber">Wrong for facts</span></td>
+                <td>Making the student memorize textbooks for a week</td>
+                <td>Teaches <em>style, tone, format</em>, or specialized classification</td>
+                <td>Expensive to retrain every time a policy changes; still hallucinates; <strong>cannot enforce per-user access control (RBAC)</strong> or easily delete one outdated rule.</td>
+              </tr>
+              <tr>
+                <td><strong>Long-Context Stuffing</strong><br/><span class="badge b-amber">Only small corpora</span></td>
+                <td>Putting the entire library on the desk every question</td>
+                <td>Simple—no search index needed</td>
+                <td>Works for 10 PDFs, breaks at 30,000 documents: huge cost, slow latency, and models miss details buried in the middle ("lost in the middle").</td>
+              </tr>
+              <tr>
+                <td><strong>Keyword Search Only</strong><br/><span class="badge b-blue">Safe but clunky</span></td>
+                <td>Ctrl+F across folders</td>
+                <td>Zero hallucination, fast, exact</td>
+                <td>Misses paraphrases; dumps raw links/pages—agent still has to skim during a live call.</td>
+              </tr>
+              <tr>
+                <td><strong>RAG (Our Choice)</strong><br/><span class="badge b-green">Best fit</span></td>
+                <td>Open-book exam with a librarian + highlighter + citations</td>
+                <td>Fresh instantly (update index, no retraining), cites exact pages, enforces RBAC before reading, cuts hallucinations, auditable</td>
+                <td>Requires careful ingestion, chunking, retrieval tuning, and ongoing evaluation—which is exactly why this repo treats those as first-class citizens.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout teal">
+          <strong>AI Strategist Gold Nugget: "When do you RAG vs. Fine-Tune?"</strong>
+          <strong>Use RAG</strong> when knowledge is <em>changing, private, cited, or permissioned</em> (policies, legal, HR, call-center SOPs). <strong>Use Fine-Tuning</strong> to teach <em>behavior, tone, domain jargon, or structured output format</em> (or train a small fast classifier). In mature enterprise systems, you often combine both: RAG for facts + a small fine-tuned reranker or classifier trained on user feedback!
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="architecture">
+        <h2 class="sec-title"><span class="sec-num">3</span> End-to-End RAG Architecture</h2>
+        <p class="sec-lead">Every production RAG system has <strong>three separate loops</strong>: (1) an <strong>Offline Ingestion</strong> pipeline to prepare data, (2) an <strong>Online Serving</strong> pipeline to answer live questions fast, and (3) a <strong>Feedback &amp; Eval</strong> loop to keep it trustworthy over time.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 920 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End to end RAG architecture">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <!-- Swimlane 1: Offline -->
+            <rect x="10" y="10" width="900" height="105" rx="12" fill="#e8f0fe" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="26" y="32" font-size="11" font-weight="700" fill="#1d4ed8">LOOP 1: OFFLINE INGESTION PIPELINE (RUN WHEN DOCUMENTS CHANGE)</text>
+
+            <rect x="28" y="46" width="150" height="52" rx="8" fill="#ffffff" stroke="#2563eb"/>
+            <text x="103" y="69" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">27 OCC PDFs</text>
+            <text x="103" y="85" font-size="9.5" text-anchor="middle" fill="#475569">or data/index.json</text>
+
+            <line x1="178" y1="72" x2="210" y2="72" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="214" y="46" width="175" height="52" rx="8" fill="#ffffff" stroke="#2563eb"/>
+            <text x="301" y="69" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">Hash + Clean + PII Redact</text>
+            <text x="301" y="85" font-size="9.5" text-anchor="middle" fill="#475569">SHA-256, drop TOC noise</text>
+
+            <line x1="389" y1="72" x2="421" y2="72" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="425" y="46" width="195" height="52" rx="8" fill="#ffffff" stroke="#2563eb"/>
+            <text x="522" y="69" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">Overlap Chunk + Tag</text>
+            <text x="522" y="85" font-size="9.5" text-anchor="middle" fill="#475569">200w/40w, category, version</text>
+
+            <line x1="620" y1="72" x2="652" y2="72" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="656" y="46" width="234" height="52" rx="8" fill="#1d4ed8" stroke="#1e40af"/>
+            <text x="773" y="69" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">artifacts/runtime/</text>
+            <text x="773" y="85" font-size="9.5" text-anchor="middle" fill="#dbeafe">corpus_index.json + manifest.json</text>
+
+            <!-- Swimlane 2: Online -->
+            <rect x="10" y="135" width="900" height="145" rx="12" fill="#e6f7f5" stroke="#5eead4" stroke-width="1.5"/>
+            <text x="26" y="157" font-size="11" font-weight="700" fill="#0f766e">LOOP 2: ONLINE SERVING PIPELINE (EVERY LIVE AGENT QUESTION ~17–34 MS)</text>
+
+            <rect x="28" y="176" width="102" height="58" rx="8" fill="#ffffff" stroke="#0d9488"/>
+            <text x="79" y="200" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">Agent Query</text>
+            <text x="79" y="216" font-size="9.5" text-anchor="middle" fill="#475569">+ Role (RBAC)</text>
+
+            <line x1="130" y1="205" x2="152" y2="205" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="156" y="176" width="122" height="58" rx="8" fill="#fef3c7" stroke="#d97706"/>
+            <text x="217" y="198" font-size="10.5" font-weight="700" text-anchor="middle" fill="#78350f">1. Guardrails</text>
+            <text x="217" y="213" font-size="9" text-anchor="middle" fill="#78350f">PII Redact +</text>
+            <text x="217" y="225" font-size="9" text-anchor="middle" fill="#78350f">Injection Check</text>
+
+            <line x1="278" y1="205" x2="300" y2="205" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="304" y="176" width="136" height="58" rx="8" fill="#ffffff" stroke="#0d9488"/>
+            <text x="372" y="198" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">2. Hybrid Retrieve</text>
+            <text x="372" y="213" font-size="9" text-anchor="middle" fill="#475569">BM25 + Vector (RRF)</text>
+            <text x="372" y="225" font-size="9" text-anchor="middle" fill="#0f766e">+ RBAC pre-filter</text>
+
+            <line x1="440" y1="205" x2="462" y2="205" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="466" y="176" width="118" height="58" rx="8" fill="#ffffff" stroke="#0d9488"/>
+            <text x="525" y="198" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">3. Reranker</text>
+            <text x="525" y="213" font-size="9" text-anchor="middle" fill="#475569">Phrase + Version</text>
+            <text x="525" y="225" font-size="9" text-anchor="middle" fill="#475569">+ HITL Boost</text>
+
+            <line x1="584" y1="205" x2="606" y2="205" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="610" y="176" width="128" height="58" rx="8" fill="#ffffff" stroke="#0d9488"/>
+            <text x="674" y="198" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">4. Gate + Generate</text>
+            <text x="674" y="213" font-size="9" text-anchor="middle" fill="#475569">Conf &ge; 0.55?</text>
+            <text x="674" y="225" font-size="9" text-anchor="middle" fill="#475569">Else Abstain</text>
+
+            <line x1="738" y1="205" x2="760" y2="205" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="764" y="176" width="126" height="58" rx="8" fill="#0f766e" stroke="#115e59"/>
+            <text x="827" y="198" font-size="10.5" font-weight="700" text-anchor="middle" fill="#ffffff">5. Verify &amp; Reply</text>
+            <text x="827" y="213" font-size="9" text-anchor="middle" fill="#ccfbf1">Citation Check [N]</text>
+            <text x="827" y="225" font-size="9" text-anchor="middle" fill="#ccfbf1">+ Live-Assist</text>
+
+            <!-- Index link down -->
+            <path d="M 773 98 L 773 122 L 372 122 L 372 174" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+            <text x="572" y="118" font-size="9" fill="#1d4ed8" text-anchor="middle" font-weight="600">Loads 1,492 chunks at startup</text>
+
+            <!-- Swimlane 3: Audit / Feedback / Eval -->
+            <rect x="10" y="300" width="900" height="98" rx="12" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="1.5"/>
+            <text x="26" y="322" font-size="11" font-weight="700" fill="#6d28d9">LOOP 3: TRUST, LEARNING &amp; QUALITY GATE (CONTINUOUS)</text>
+
+            <rect x="40" y="336" width="235" height="48" rx="8" fill="#ffffff" stroke="#7c3aed"/>
+            <text x="157" y="357" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">Audit Log (audit_traces.jsonl)</text>
+            <text x="157" y="372" font-size="9" text-anchor="middle" fill="#475569">trace_id, latency, role, zero raw PII</text>
+
+            <rect x="330" y="336" width="250" height="48" rx="8" fill="#ffffff" stroke="#7c3aed"/>
+            <text x="455" y="357" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">HITL Feedback (feedback.db)</text>
+            <text x="455" y="372" font-size="9" text-anchor="middle" fill="#475569">&#128077;/&#128078;, reason tags, corrections</text>
+
+            <rect x="635" y="336" width="250" height="48" rx="8" fill="#ffffff" stroke="#7c3aed"/>
+            <text x="760" y="357" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">CI Eval Gate (evals.py)</text>
+            <text x="760" y="372" font-size="9" text-anchor="middle" fill="#475569">Blocks bad deploys if metrics drop</text>
+
+            <!-- Connectors down from reply to audit/fb, up from fb to reranker -->
+            <path d="M 827 234 L 827 265 L 157 265 L 157 334" fill="none" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M 525 336 L 525 236" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+            <text x="532" y="294" font-size="8.8" fill="#6d28d9" font-weight="600">chunk_signals boost</text>
+          </svg>
+          <div class="diagram-caption">Figure 1 — The 3-loop architecture implemented locally in <code>src/callcenter_rag/</code>. Every box maps cleanly to a Python module and an AWS service (Section 11).</div>
+        </div>
+
+        <div class="callout purple">
+          <strong>Key Architectural Pattern: Ports &amp; Adapters (Hexagonal Architecture)</strong>
+          Think of a wall power outlet. Your laptop doesn't care if electricity comes from solar, hydro, or a generator—it just plugs into a standard socket. Similarly, our orchestrator (<code>RAGService</code>) plugs into three standard Python <code>Protocol</code> sockets: <strong>Retriever</strong>, <strong>Reranker</strong>, and <strong>Generator</strong>. Today, we plug in zero-download local adapters. Tomorrow, we plug in AWS Bedrock + OpenSearch without touching the core pipeline, guardrails, audit log, or tests!
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="no-llm">
+        <h2 class="sec-title"><span class="sec-num">4</span> Wait—If It's Not Calling an LLM, How Does It Answer?</h2>
+        <p class="sec-lead">Interviewers <em>love</em> candidates who understand the difference between <strong>retrieval</strong>, <strong>extractive answers</strong>, and <strong>LLM generation</strong>.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Right Now: Extractive RAG <span class="badge b-green">Default Offline</span></h3>
+            <p><code>ExtractiveGroundedGenerator</code> uses <strong>zero AI API calls</strong>. After retrieval + reranking find the top 3 policy chunks:</p>
+            <ol>
+              <li>Splits each chunk into individual sentences.</li>
+              <li>Counts how many words from your question match each sentence.</li>
+              <li>Picks the <strong>top 2 matching sentences verbatim</strong> (trimmed to 480 chars).</li>
+              <li>Attaches citation markers <code>[1]</code>, <code>[2]</code>, <code>[3]</code> and wraps them cleanly.</li>
+            </ol>
+            <p><strong>Result:</strong> 0% hallucination, $0 cost, ~17 ms speed, zero data leaving the machine—perfect for testing the whole pipeline before getting legal approval for an LLM!</p>
+          </div>
+          <div class="card">
+            <h3>With API Key: Generative RAG <span class="badge b-blue">Drop-in Upgrade</span></h3>
+            <p>When you set <code>OPENAI_API_KEY</code> (and install <code>openai</code>), <code>build_generator()</code> automatically swaps to <code>OpenAIGenerator</code> (or AWS Bedrock in cloud).</p>
+            <ol>
+              <li>Sends our versioned system prompt (<code>grounded_qa_v1.txt</code>) + your <em>PII-redacted</em> question + top 5 chunks to the LLM.</li>
+              <li>Temperature is locked at <code>0.0</code> for maximum consistency.</li>
+              <li>The LLM writes smooth, conversational prose citing <code>[1]</code>, <code>[2]</code>.</li>
+              <li>Our <strong>exact same</strong> citation verifier still checks every <code>[N]</code> before showing the answer!</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="repo">
+        <h2 class="sec-title"><span class="sec-num">5</span> Repo Structure &amp; What Every Single <code>.py</code> File Does</h2>
+        <p class="sec-lead">Production Python uses the <strong><code>src/</code> layout</strong> so code, config, tests, evals, and runtime outputs never mix into one messy folder. Below is every file in plain English + how to talk about it.</p>
+
+        <div class="card">
+          <h3>Top-Level Folders &amp; Ops Files (Why Each Exists)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Path</th><th>What It Is</th><th>Why Senior Engineers Expect It</th></tr></thead>
+              <tbody>
+                <tr><td><code>pyproject.toml</code></td><td>Package metadata + optional extras (<code>pdf</code>, <code>openai</code>, <code>api</code>, <code>ui</code>, <code>dev</code>)</td><td>Clean dependency separation: core needs zero installs; cloud extras are opt-in.</td></tr>
+                <tr><td><code>configs/default.json</code></td><td>All knobs in one place (chunk size, RRF weights, RBAC roles, thresholds, SLAs)</td><td>Never hardcode magic numbers inside Python logic! Change behavior without editing code.</td></tr>
+                <tr><td><code>configs/prompts/grounded_qa_v1.txt</code></td><td>Versioned system prompt with strict citation &amp; anti-injection rules</td><td>Treat prompts like code—version them and stamp <code>prompt_version</code> on every audit log.</td></tr>
+                <tr><td><code>evals/golden_queries.jsonl</code></td><td>16 curated test cases (10 in-scope, 3 out-of-scope, 1 PII, 2 injection)</td><td>Proves quality objectively; turns "looks good to me" into a measurable CI gate.</td></tr>
+                <tr><td><code>Dockerfile</code></td><td>Non-root Python 3.12 container with <code>HEALTHCHECK</code></td><td>Container hardening (never run as root) + ready for AWS ECS Fargate.</td></tr>
+                <tr><td><code>.github/workflows/ci.yml</code></td><td>Automated GitHub Actions pipeline</td><td>Runs unit tests + eval regression gate on every pull request automatically.</td></tr>
+                <tr><td><code>.env.example</code> / <code>.gitignore</code></td><td>Documented env var template; excludes secrets, <code>*.db</code>, runtime logs</td><td>Prevents leaking API keys or customer logs into Git history.</td></tr>
+                <tr><td><code>docs/</code> + <code>docs/adr/</code></td><td>Architecture guide, Runbook, and 3 Architecture Decision Records</td><td>Captures <em>why</em> decisions were made so teams (and interviewers) see engineering maturity.</td></tr>
+                <tr><td><code>artifacts/runtime/</code></td><td>Generated index, SHA-256 manifest, audit JSONL, SQLite DB, eval report</td><td>Clean separation between <em>source code</em> (tracked) and <em>generated runtime state</em> (gitignored).</td></tr>
+                <tr><td><code>data/</code></td><td>27 downloaded OCC PDFs + legacy <code>data/index.json</code></td><td>Reproducible local stand-in corpus; zero repeated downloads needed.</td></tr>
+                <tr><td><code>src/app.py</code>, <code>rag.py</code>, <code>occ_corpus.py</code></td><td>Original legacy MVP files (kept untouched)</td><td>Great "before vs after" story showing how you evolved a prototype into production code.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 style="margin: 22px 0 10px;">Every Module Inside <code>src/callcenter_rag/</code> (14 Files)</h3>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>schemas.py</code> — The Data Contracts</span><span class="badge b-blue">Foundation</span></div>
+          <div class="file-body">Defines typed dataclasses shared across the entire system: <code>Chunk</code>, <code>ScoredChunk</code>, <code>RedactionResult</code>, <code>QueryRequest</code>, <code>AnswerResponse</code>, and <code>FeedbackEvent</code>.
+            <div class="pitch"><strong>Say in interview:</strong> "Every boundary between ingestion, retrieval, API, and feedback uses explicit typed contracts—so changing one layer never silently breaks another."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>config.py</code> — Config &amp; RBAC Loader</span><span class="badge b-blue">Foundation</span></div>
+          <div class="file-body">Loads <code>configs/default.json</code>, applies environment variable overrides (like <code>OPENAI_MODEL</code>, <code>RAG_MIN_CONFIDENCE</code>), resolves paths, and answers <code>allowed_categories(role)</code> for RBAC.
+            <div class="pitch"><strong>Say in interview:</strong> "Follows 12-Factor App principles—config lives outside code so promoting from dev to prod is just a config/env swap."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>guardrails.py</code> — Safety Shield</span><span class="badge b-amber">Security</span></div>
+          <div class="file-body">Three deterministic checks: (1) <code>redact_pii()</code> masks SSN, credit cards, emails, phone numbers, and account numbers; (2) <code>detect_prompt_injection()</code> flags jailbreaks like "ignore previous instructions"; (3) <code>verify_citations()</code> verifies every <code>[N]</code> points to a real retrieved chunk.
+            <div class="pitch"><strong>Say in interview:</strong> "Defense in depth: guardrails run at ingestion, query input, LLM output, and before writing audit logs."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>ingestion.py</code> — Data Refinery</span><span class="badge b-blue">Offline</span></div>
+          <div class="file-body">Reads either local PDFs (if <code>pypdf</code> is installed) or existing <code>data/index.json</code> (zero-download mode). Computes SHA-256 file hashes into <code>manifest.json</code>, surfaces unindexed PDFs (caught 4 cover letters!), fixes broken PDF words, skips Table-of-Contents dot-leader noise (4 skipped), redacts PII (9 redacted!), deduplicates, chunks with <strong>200-word window / 40-word overlap</strong>, and tags <code>category</code> + <code>version_tag</code> (<code>current</code>/<code>legacy</code>/<code>standard</code>).
+            <div class="pitch"><strong>Say in interview:</strong> "Garbage in, garbage out. Overlap prevents cutting a policy sentence in half, and version tagging catches superseded booklets like legacy OTS ALLL vs current OCC ACL."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>retrieval.py</code> — The Search Engine</span><span class="badge b-teal">Online</span></div>
+          <div class="file-body">Implements two complementary searchers: <strong><code>BM25Retriever</code></strong> (great for exact acronyms &amp; citations like <code>12 CFR 536.30</code>) and <strong><code>NGramVectorRetriever</code></strong> (word + bigram + char 4-gram cosine similarity with a noise floor of <code>0.03</code>). <strong><code>HybridRetriever</code></strong> fuses them with weighted <strong>Reciprocal Rank Fusion (RRF)</strong> and applies <strong>RBAC pre-filtering</strong> inside search.
+            <div class="pitch"><strong>Say in interview:</strong> "We pre-filter permissions <em>inside</em> retrieval so unauthorized docs can never leak into reranking or LLM context."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>reranking.py</code> — Second-Pass Precision</span><span class="badge b-teal">Online</span></div>
+          <div class="file-body">Takes the top 24 candidates from retrieval and re-scores them using exact phrase matches, title overlap, <code>current</code> version preference (<code>+0.08</code>), TOC penalties, and bounded <strong>HITL feedback boosts</strong> from SQLite.
+            <div class="pitch"><strong>Say in interview:</strong> "Bi-encoder/hybrid retrieval optimizes for recall; reranking optimizes for precision at the top 3–5 slots the LLM actually reads."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>generation.py</code> — Answer Builder &amp; Calibration</span><span class="badge b-teal">Online</span></div>
+          <div class="file-body">Contains <code>compute_confidence()</code> (weighted lexical coverage + cosine + BM25), <code>ExtractiveGroundedGenerator</code> (default offline), <code>OpenAIGenerator</code> (optional LLM), <code>build_generator()</code> factory, and <code>build_live_assist()</code> (up to 3 follow-up prompts + 2 agent response templates for live calls).
+            <div class="pitch"><strong>Say in interview:</strong> "Confidence calibration lets us abstain safely instead of gambling on a wrong banking rule."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>observability.py</code> — Flight Recorder</span><span class="badge b-purple">Ops</span></div>
+          <div class="file-body">Generates unique <code>trace_id</code>s, writes structured append-only JSONL records to <code>audit_traces.jsonl</code> (storing <em>redacted</em> queries only, never raw PII), and calculates P50/P95 latencies, abstention rate, and PII/injection counts.
+            <div class="pitch"><strong>Say in interview:</strong> "Every answer is traceable back to exact chunk IDs, prompt version, role, and stage latencies for compliance audits and debugging."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>feedback.py</code> — Closed-Loop Memory</span><span class="badge b-purple">HITL</span></div>
+          <div class="file-body">Thread-safe SQLite store (<code>feedback.db</code>) saving thumbs up/down, reason tags (<code>outdated</code>, <code>wrong_section</code>, <code>hallucination</code>, etc.), and PII-redacted corrections. Uses <code>contextlib.closing()</code> so connections never leak. Aggregates <code>chunk_signals</code> that feed directly back into reranking.
+            <div class="pitch"><strong>Say in interview:</strong> "Agent feedback immediately improves ranking safely via bounded boosts and builds a labeled dataset for future cross-encoder training."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>service.py</code> — The Conductor</span><span class="badge b-green">Core</span></div>
+          <div class="file-body"><code>RAGService</code> ties every piece together into one clean workflow: <code>query()</code>, <code>submit_feedback()</code>, and <code>metrics()</code>. Knows nothing about HTTP, CLI, or Streamlit—so any frontend can reuse it.
+            <div class="pitch"><strong>Say in interview:</strong> "Pure application layer: easy to unit-test, easy to wrap in FastAPI, Lambda, or a Slack/agent-desktop plugin."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>api.py</code> &amp; <code>ui.py</code> — Web Server &amp; Console</span><span class="badge b-green">Delivery</span></div>
+          <div class="file-body"><code>api.py</code> exposes a zero-dependency REST server (<code>/</code>, <code>/ui</code>, <code>/healthz</code>, <code>/readyz</code>, <code>/v1/query</code>, <code>/v1/feedback</code>, <code>/v1/metrics</code>, <code>/v1/evals/latest</code>). <code>ui.py</code> holds the interactive dark-mode browser console for live client demos.
+            <div class="pitch"><strong>Say in interview:</strong> "Includes Kubernetes/ECS-standard liveness (<code>/healthz</code>) and readiness (<code>/readyz</code>) probes—readyness returns 503 if no index is loaded."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>evals.py</code> — The Quality Gatekeeper</span><span class="badge b-purple">Quality</span></div>
+          <div class="file-body">Runs <code>golden_queries.jsonl</code> in an isolated temp directory (never pollutes prod audit logs!), computes Hit@1, Hit@5, MRR, Citation Groundedness, Abstention Accuracy, PII Redaction, Injection Block, and P50/P95 latency. Exits with code <code>1</code> on regression when <code>--fail-on-regression</code> is passed!
+            <div class="pitch"><strong>Say in interview:</strong> "During testing, our eval gate caught an out-of-scope crypto query scoring 0.480 while in-scope queries scored 0.795–1.000—letting us calibrate <code>min_confidence</code> to 0.55 with data, not guesswork."</div>
+          </div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-head"><span><code>cli.py</code> — Unified Command Center</span><span class="badge b-green">Delivery</span></div>
+          <div class="file-body">Provides one clean CLI: <code>ingest</code>, <code>query</code>, <code>feedback</code>, <code>eval</code>, <code>metrics</code>, and <code>serve</code>. Used by humans locally, by Docker, and by GitHub Actions CI.</div>
+        </div>
+
+        <div class="card">
+          <h3>Tests Folder (<code>tests/</code>) — 10/10 Passing in 0.66s</h3>
+          <ul>
+            <li><code>test_guardrails.py</code> — Caught a real phone regex bug on parenthesized numbers like <code>(555) 234-5678</code>!</li>
+            <li><code>test_ingestion.py</code> — Verifies overlap math, TOC skipping, category inference, and ingest PII stripping.</li>
+            <li><code>test_retrieval_and_rerank.py</code> — Caught minor 4-gram noise leaking into RBAC tests (led to <code>cos &gt;= 0.03</code> floor); proves feedback boosts change ranking.</li>
+            <li><code>test_pipeline_e2e.py</code> — Caught Windows SQLite handle locking (fixed with <code>contextlib.closing</code>); tests full HTTP roundtrip including <code>GET /</code> and <code>/healthz</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="walkthrough">
+        <h2 class="sec-title"><span class="sec-num">6</span> Trace One Live Query Step-by-Step</h2>
+        <p class="sec-lead">Click through each stage to see exactly what happens inside <code>RAGService.query()</code> when an agent submits a real question containing customer PII.</p>
+
+        <div class="stepper-tabs" id="stepperTabs">
+          <button class="step-btn active" type="button" data-step="0">Input</button>
+          <button class="step-btn" type="button" data-step="1">1. Guardrails</button>
+          <button class="step-btn" type="button" data-step="2">2. Hybrid Search</button>
+          <button class="step-btn" type="button" data-step="3">3. Rerank</button>
+          <button class="step-btn" type="button" data-step="4">4. Confidence &amp; Gen</button>
+          <button class="step-btn" type="button" data-step="5">5. Audit &amp; Reply</button>
+        </div>
+        <div class="step-panel" id="stepPanel"></div>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="alternatives">
+        <h2 class="sec-title"><span class="sec-num">7</span> Alternatives &amp; Tradeoffs Matrix (Architect View)</h2>
+        <p class="sec-lead">An AI Architect never says *"this is the only way."* Know what alternatives exist and <strong>why</strong> you picked what you picked.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>What We Built (POC)</th>
+                <th>Production Alternatives</th>
+                <th>When to Switch &amp; Tradeoff</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>PDF Parsing</strong></td>
+                <td><code>pypdf</code> text / local <code>index.json</code></td>
+                <td>Unstructured, Docling, LlamaParse, AWS Textract</td>
+                <td>Switch when PDFs have scanned images, multi-column layouts, or fee tables (higher cost/latency, much cleaner data).</td>
+              </tr>
+              <tr>
+                <td><strong>Chunking</strong></td>
+                <td>Fixed 200 words, 40-word overlap</td>
+                <td>Semantic chunking, heading/section-aware splitting, parent-child (small-to-big)</td>
+                <td>Switch to section-aware + parent-child so you search small precise snippets while feeding the LLM full policy paragraphs.</td>
+              </tr>
+              <tr>
+                <td><strong>Embeddings</strong></td>
+                <td>Zero-dep word/bigram/char n-gram TF-IDF</td>
+                <td>OpenAI <code>text-embedding-3-large</code>, AWS Titan Embed, BGE-M3</td>
+                <td>Mandatory for production paraphrases ("turned down for loan" ↔ "adverse action"). Cost/latency trade vs local zero-dep speed.</td>
+              </tr>
+              <tr>
+                <td><strong>Search / Vector DB</strong></td>
+                <td>In-memory BM25 + Cosine + RRF</td>
+                <td>OpenSearch, Azure AI Search, Qdrant, pgvector, Pinecone, FAISS</td>
+                <td>Switch once corpus &gt; ~50k chunks or needs multi-node scaling, disk persistence, and native ACL filtering.</td>
+              </tr>
+              <tr>
+                <td><strong>Reranker</strong></td>
+                <td>Heuristic (phrase, title, version, feedback)</td>
+                <td>Cohere Rerank, BGE-Reranker cross-encoder, fine-tuned RankNet</td>
+                <td>Cross-encoders boost Hit@1 significantly (+10–20%) at the cost of ~50–150 ms extra latency per query.</td>
+              </tr>
+              <tr>
+                <td><strong>Generator (LLM)</strong></td>
+                <td>Extractive verbatim (offline) or GPT-4o-mini</td>
+                <td>AWS Bedrock (Claude / Llama), Azure OpenAI, self-hosted vLLM</td>
+                <td>Banking prefers private VPC endpoints (Bedrock / Azure / vLLM) with zero data retention agreements.</td>
+              </tr>
+              <tr>
+                <td><strong>PII Detection</strong></td>
+                <td>Deterministic regex rules</td>
+                <td>Microsoft Presidio, AWS Comprehend PII, custom NER</td>
+                <td>Regex catches structured patterns (SSN/card/email); NER catches names, addresses, and free-text medical/financial clues.</td>
+              </tr>
+              <tr>
+                <td><strong>Auth &amp; API</strong></td>
+                <td>Stdlib <code>ThreadingHTTPServer</code> + role field</td>
+                <td>FastAPI/Uvicorn + API Gateway + Cognito / Okta OIDC JWT</td>
+                <td>Never trust a client-supplied <code>role</code> in prod! Extract roles strictly from cryptographically verified JWT claims.</td>
+              </tr>
+              <tr>
+                <td><strong>Observability</strong></td>
+                <td>JSONL file + SQLite</td>
+                <td>OpenTelemetry, Langfuse/Arize Phoenix, CloudWatch, S3 WORM</td>
+                <td>Use distributed tracing across microservices + immutable 7-year storage for banking regulators.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section id="fde-playbook">
+        <h2 class="sec-title"><span class="sec-num">8</span> Reusable FDE Playbook (Use This on ANY Client POC)</h2>
+        <p class="sec-lead">Whenever a client says *"we want GenAI for [X]"*, run this exact 6-step blueprint—it works for banking, healthcare, legal, manufacturing, or support.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge b-blue">Step 1 · Day 1–2</span>
+            <h3>Scope Business Value</h3>
+            <p>Tie the POC to <strong>one measurable KPI</strong> (AHT, FCR, ticket deflection, audit speed). Define <em>out-of-scope</em> explicitly. Agree on acceptance criteria before writing code (like our <code>prd.md</code> AC-1..AC-4).</p>
+          </div>
+          <div class="card">
+            <span class="badge b-teal">Step 2 · Day 3–4</span>
+            <h3>De-Risk Data &amp; Compliance</h3>
+            <p>Ask early: <em>Is data sensitive? Who can see which doc? Are there outdated versions?</em> Start with a safe public/synthetic stand-in while legal approves real data. Hash every input file.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-purple">Step 3 · Week 1</span>
+            <h3>Build Vertical Slice</h3>
+            <p>Ship end-to-end fast using <strong>Ports &amp; Adapters</strong>—ugly-but-real UI + API + logging + stub/extractive generator. Never spend 3 weeks perfecting embeddings before the pipeline runs!</p>
+          </div>
+          <div class="card">
+            <span class="badge b-amber">Step 4 · Week 2</span>
+            <h3>Safety &amp; Eval Gate First</h3>
+            <p>Create 20–50 realistic test cases with SMEs: in-scope, out-of-scope, PII, and prompt injections. Add a hard CI threshold so you catch regressions immediately.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-green">Step 5 · Week 3</span>
+            <h3>Pilot &amp; Feedback Loop</h3>
+            <p>Put it in front of 5–10 real users with one-click thumbs + reason tag. Track real abstention rate, latency, and top failure modes. Fix data/retrieval before blaming the LLM!</p>
+          </div>
+          <div class="card">
+            <span class="badge b-red">Step 6 · Week 4+</span>
+            <h3>Production Handoff</h3>
+            <p>Swap adapters to cloud managed services, add OIDC auth + WORM logging + runbook + ADRs, estimate cloud FinOps cost per 1,000 queries, and gate rollout via canary/shadow mode.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9 -->
+      <section id="glossary">
+        <h2 class="sec-title"><span class="sec-num">9</span> Plain-English Jargon Decoder (Searchable)</h2>
+        <p class="sec-lead">Type any buzzword below to get the layman explanation + how to drop it naturally in an interview.</p>
+        <input class="search-bar" id="glossarySearch" type="search" placeholder="Search jargon (e.g., BM25, RRF, MRR, hallucination, RBAC, WORM)..." />
+        <div class="glossary-grid" id="glossaryGrid"></div>
+      </section>
+
+      <!-- SECTION 10 -->
+      <section id="interviews">
+        <h2 class="sec-title"><span class="sec-num">10</span> FDE &amp; AI Strategist Interview Q&amp;A Bank</h2>
+        <p class="sec-lead">Click any question to expand what the interviewer is <em>really</em> testing and a strong answer grounded in this exact repository.</p>
+
+        <details class="qa" open>
+          <summary>1. Walk me through your architecture end-to-end as if I'm the VP of Engineering.</summary>
+          <div class="qa-body">
+            <div class="qa-intent">Tests: Structure, clarity, separating offline vs online vs feedback loops.</div>
+            <p>"It has three loops. <strong>Offline</strong>, we hash documents with SHA-256 into a manifest, strip TOC noise and PII, split into 200-word overlapping chunks, and tag category plus version (current vs legacy). <strong>Online</strong>, every query hits PII redaction and prompt-injection checks, then hybrid BM25 + vector search fused via RRF with role-based pre-filtering, then heuristic reranking boosted by live feedback. A calibrated confidence gate decides whether to answer or conservatively abstain; outputs pass citation verification before returning live-assist prompts. <strong>Continuously</strong>, every query writes a PII-free JSONL trace, agent feedback lands in SQLite to improve rankings, and a CI eval gate blocks deployments if retrieval, abstention, PII, or latency regresses."</p>
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>2. Why hybrid retrieval with RRF instead of just putting PDFs in a vector DB?</summary>
+          <div class="qa-intent">Tests: Real RAG experience beyond tutorials.</div>
+          <p>"Banking documents are packed with exact identifiers like <code>12 CFR 536.30</code>, <code>ASC Topic 326</code>, and <code>FAS 114</code>. Dense vectors capture meaning well, but they blur exact codes and acronyms. BM25 nails exact lexical matches. Reciprocal Rank Fusion combines both using <em>rank position</em> rather than raw scores—so we avoid fragile score-normalization hacks when swapping retrievers."</p>
+        </details>
+
+        <details class="qa">
+          <summary>3. How do you stop hallucinations in a regulated industry like banking?</summary>
+          <div class="qa-intent">Tests: AI risk management, defense-in-depth mindset.</div>
+          <p>"Never rely on one trick like 'please don't hallucinate' in a prompt. We use <strong>five layers</strong>: (1) ground exclusively in retrieved chunks with version tags so legacy docs are flagged, (2) calibrated confidence abstention when coverage/similarity drops below <code>0.55</code>, (3) temperature <code>0.0</code> when using an LLM, (4) strict post-generation citation verification confirming every <code>[N]</code> exists, and (5) human-in-the-loop review with one-click feedback."</p>
+        </details>
+
+        <details class="qa">
+          <summary>4. How did you measure whether the system is actually good? (No vibes!)</summary>
+          <div class="qa-intent">Tests: Evaluation discipline (huge differentiator for FDEs).</div>
+          <p>"I built a grounded eval harness (<code>evals.py</code>) over realistic cases covering in-scope accuracy, out-of-scope abstention, PII leakage, and prompt injection. It caught a real bug in threshold tuning: an out-of-scope crypto question scored <code>0.480</code> confidence while all in-scope questions scored <code>0.795–1.000</code>. Raising the gate from <code>0.32</code> to <code>0.55</code> lifted abstention accuracy from <code>66.7%</code> to <code>100%</code> while keeping Hit@5 at <code>100%</code>, MRR at <code>0.950</code>, and P95 latency at <code>33.56 ms</code>."</p>
+        </details>
+
+        <details class="qa">
+          <summary>5. A client refuses to send customer data to OpenAI. What do you do?</summary>
+          <div class="qa-intent">Tests: FDE adaptability + enterprise data governance.</div>
+          <p>"Three immediate moves: first, validate the entire retrieval, RBAC, and eval pipeline locally with zero egress using extractive mode—just like I did here. Second, run deterministic PII redaction <em>before</em> any model call. Third, deploy an approved private endpoint—such as AWS Bedrock inside a VPC with PrivateLink, Azure OpenAI with zero data retention, or self-hosted open-weights (Llama/Mistral) via vLLM."</p>
+        </details>
+
+        <details class="qa">
+          <summary>6. How do you handle outdated policies contradicting newer ones (e.g., ALLL vs ACL/CECL)?</summary>
+          <div class="qa-intent">Tests: Production edge cases in enterprise knowledge bases.</div>
+          <p>"Tag effective dates and <code>version_tag</code> (<code>current</code>/<code>legacy</code>/<code>standard</code>) at ingestion. Prefer <code>current</code> docs inside the reranker, display legacy warning badges directly in the agent's live-assist template, and—in production—soft-archive rescinded documents via event-driven re-indexing while keeping them queryable only for historical audit roles."</p>
+        </details>
+
+        <details class="qa">
+          <summary>7. What breaks first when scaling from 27 PDFs to 30,000+ documents?</summary>
+          <div class="qa-intent">Tests: Systems thinking &amp; scaling awareness.</div>
+          <p>"Three things: (1) <strong>In-memory JSON scanning</strong> becomes slow and memory-heavy—swap <code>HybridRetriever</code> for OpenSearch/Qdrant/pgvector with ANN indexing and pre-filter ACLs; (2) <strong>Naive full re-ingestion</strong> takes too long—use SHA-256 delta sync so only changed PDFs get re-chunked/re-embedded; (3) <strong>Bad PDF layouts</strong> (tables, scans)—upgrade to Docling or AWS Textract."</p>
+        </details>
+
+        <details class="qa">
+          <summary>8. How do you handle RBAC safely? Can't I just tell the LLM not to reveal restricted docs?</summary>
+          <div class="qa-intent">Tests: Security fundamentals (never trust prompts for authorization!).</div>
+          <p>"Never rely on prompts for access control—prompt injection can break that instantly. Authorization must happen <strong>upstream before retrieval returns candidates</strong>, using role claims extracted from a verified OIDC/JWT token. Unauthorized chunks never enter the LLM's context window."</p>
+        </details>
+
+        <details class="qa">
+          <summary>9. Why didn't you fine-tune an LLM on the 30,000 policy documents?</summary>
+          <div class="qa-intent">Tests: AI Strategist judgment &amp; ROI thinking.</div>
+          <p>"Fine-tuning bakes facts into weights: it's slow to update when a single rule changes, doesn't support document-level permissions, can't provide guaranteed page citations, and still hallucinates. RAG separates knowledge (mutable index) from reasoning (LLM), giving instant updates, provenance, and lower total cost of ownership."</p>
+        </details>
+
+        <details class="qa">
+          <summary>10. What is the single biggest failure mode of RAG systems in the wild?</summary>
+          <div class="qa-intent">Tests: Practical debugging instincts.</div>
+          <p>"<strong>Retrieval failure disguised as generation failure.</strong> Teams spend weeks rewriting prompts when the right chunk was never retrieved—because of messy OCR, chopped tables, missing acronyms, or stale docs. Always debug RAG in order: Data/Ingestion → Retrieval (Hit@K/MRR) → Reranking → Thresholds → Generation."</p>
+        </details>
+
+        <details class="qa">
+          <summary>11. How do you pitch ROI of this POC to a skeptical banking CFO or COO?</summary>
+          <div class="qa-intent">Tests: Business acumen for AI Strategist roles.</div>
+          <p>"Don't pitch 'vector databases.' Pitch three numbers: (1) <strong>Average Handle Time (AHT)</strong> reduction—saving even 20 seconds per call across 1M calls/year saves thousands of agent hours; (2) <strong>First-Call Resolution (FCR)</strong> improvement—fewer callbacks; and (3) <strong>Compliance risk avoidance</strong>—one regulatory fine dwarfs the cost of the platform. Measure against a baseline during a shadow pilot."</p>
+        </details>
+
+        <details class="qa">
+          <summary>12. What is Shadow Mode vs. Canary Rollout for an AI assistant?</summary>
+          <div class="qa-intent">Tests: Safe deployment practices.</div>
+          <p>"In <strong>shadow mode</strong>, the system runs on live queries silently—no agent sees it—while we score latency, abstention, and SME-audited accuracy. In a <strong>canary rollout</strong>, we expose it to 5–10% of specialists as an advisory co-pilot (never auto-replying to customers), monitor feedback and AHT closely, and expand gradually with instant rollback via config/prompt version."</p>
+        </details>
+      </section>
+
+      <!-- SECTION 11 -->
+      <section id="aws">
+        <h2 class="sec-title"><span class="sec-num">11</span> Deploying This POC on AWS Cloud (Complete Setup Guide)</h2>
+        <p class="sec-lead">Here is how every single local component maps to AWS—plus <strong>two real deployment paths</strong> depending on whether you want <em>fastest client pilot</em> or <em>full custom control using our exact repo &amp; Dockerfile</em>.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 920 335" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AWS deployment architecture">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+            </defs>
+            <!-- Outer AWS Cloud box -->
+            <rect x="10" y="10" width="900" height="315" rx="14" fill="#f8fafc" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8,4"/>
+            <text x="26" y="32" font-size="11.5" font-weight="800" fill="#b45309">AWS ACCOUNT (SINGLE REGION, PRIVATE VPC + KMS ENCRYPTION)</text>
+
+            <!-- Users + Auth -->
+            <rect x="28" y="60" width="120" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="88" y="84" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">Agent Browser</text>
+            <text x="88" y="100" font-size="9" text-anchor="middle" fill="#475569">Desktop / UI</text>
+
+            <line x1="148" y1="90" x2="180" y2="90" stroke="#475569" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+            <rect x="184" y="52" width="140" height="76" rx="8" fill="#fef3c7" stroke="#d97706"/>
+            <text x="254" y="75" font-size="10.5" font-weight="700" text-anchor="middle" fill="#78350f">ALB / API Gateway</text>
+            <text x="254" y="92" font-size="9" text-anchor="middle" fill="#78350f">+ AWS WAF (TLS)</text>
+            <text x="254" y="108" font-size="9" text-anchor="middle" fill="#78350f">+ Cognito (OIDC JWT)</text>
+
+            <line x1="324" y1="90" x2="360" y2="90" stroke="#475569" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+            <!-- App Container -->
+            <rect x="364" y="48" width="215" height="90" rx="10" fill="#e6f7f5" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="471" y="70" font-size="11" font-weight="700" text-anchor="middle" fill="#0f766e">ECS Fargate (Our Dockerfile)</text>
+            <text x="471" y="88" font-size="9.5" text-anchor="middle" fill="#0f172a">RAGService + FastAPI/api.py</text>
+            <text x="471" y="103" font-size="9" text-anchor="middle" fill="#475569">Image stored in Amazon ECR</text>
+            <text x="471" y="119" font-size="9" text-anchor="middle" fill="#0f766e">/healthz &amp; /readyz auto-scaling</text>
+
+            <!-- Right column: AI + Search -->
+            <line x1="579" y1="72" x2="628" y2="72" stroke="#475569" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <rect x="632" y="46" width="256" height="58" rx="8" fill="#e8f0fe" stroke="#2563eb"/>
+            <text x="760" y="69" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">Amazon Bedrock (PrivateLink)</text>
+            <text x="760" y="86" font-size="9" text-anchor="middle" fill="#475569">Titan Embed + Claude Sonnet/Haiku + Guardrails</text>
+
+            <line x1="579" y1="114" x2="628" y2="140" stroke="#475569" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <rect x="632" y="118" width="256" height="58" rx="8" fill="#e8f0fe" stroke="#2563eb"/>
+            <text x="760" y="141" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">Amazon OpenSearch Serverless</text>
+            <text x="760" y="158" font-size="9" text-anchor="middle" fill="#475569">Hybrid BM25 + k-NN Vector + RBAC Pre-Filter</text>
+
+            <!-- Ingestion Row -->
+            <rect x="28" y="190" width="165" height="60" rx="8" fill="#ffffff" stroke="#64748b"/>
+            <text x="110" y="214" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">Amazon S3 (Raw PDFs)</text>
+            <text x="110" y="230" font-size="9" text-anchor="middle" fill="#475569">Versioning + KMS + SHA-256</text>
+
+            <line x1="193" y1="220" x2="227" y2="220" stroke="#475569" stroke-width="1.8" marker-end="url(#arr2)"/>
+
+            <rect x="231" y="190" width="175" height="60" rx="8" fill="#ffffff" stroke="#64748b"/>
+            <text x="318" y="214" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">EventBridge + Lambda</text>
+            <text x="318" y="230" font-size="9" text-anchor="middle" fill="#475569">Textract OCR + Comprehend PII</text>
+
+            <line x1="406" y1="220" x2="628" y2="155" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+
+            <!-- Data + Audit Row -->
+            <rect x="435" y="200" width="175" height="54" rx="8" fill="#f3e8ff" stroke="#7c3aed"/>
+            <text x="522" y="222" font-size="10.5" font-weight="700" text-anchor="middle" fill="#6d28d9">RDS PostgreSQL</text>
+            <text x="522" y="238" font-size="9" text-anchor="middle" fill="#475569">Replaces SQLite feedback.db</text>
+
+            <line x1="471" y1="138" x2="500" y2="198" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+            <rect x="632" y="200" width="256" height="54" rx="8" fill="#f3e8ff" stroke="#7c3aed"/>
+            <text x="760" y="222" font-size="10.5" font-weight="700" text-anchor="middle" fill="#6d28d9">S3 Object Lock (7-yr WORM)</text>
+            <text x="760" y="238" font-size="9" text-anchor="middle" fill="#475569">Immutable audit_traces (via Firehose)</text>
+
+            <!-- Bottom cross-cutting bar -->
+            <rect x="28" y="272" width="860" height="38" rx="8" fill="#1e293b"/>
+            <text x="458" y="295" font-size="10" font-weight="600" text-anchor="middle" fill="#e2e8f0">
+              Cross-Cutting:  IAM Least Privilege  •  AWS KMS  •  Secrets Manager  •  CloudWatch Logs/Alarms  •  AWS X-Ray  •  GitHub Actions (OIDC)
+            </text>
+          </svg>
+          <div class="diagram-caption">Figure 2 — Production AWS mapping (Path B). Zero public internet calls for LLM/embeddings thanks to VPC PrivateLink.</div>
+        </div>
+
+        <div class="aws-tabs">
+          <button class="step-btn active" type="button" data-aws="pathA">Path A: Fastest Pilot (Managed Bedrock KB)</button>
+          <button class="step-btn" type="button" data-aws="pathB">Path B: Full Custom Enterprise (Our Docker Repo)</button>
+        </div>
+
+        <div class="aws-panel active card" id="pathA">
+          <h3>Path A — Amazon Bedrock Knowledge Bases (Least Code, Fastest Demo)</h3>
+          <p><strong>Best when:</strong> You have 1–2 weeks to show a client working RAG on AWS with minimal DevOps.</p>
+          <ol>
+            <li>Upload the 27 OCC PDFs (or synthetic policies) to a private <strong>Amazon S3</strong> bucket with KMS encryption.</li>
+            <li>Enable model access in <strong>Amazon Bedrock</strong> (e.g., Titan Text Embeddings v2 + Claude Haiku/Sonnet).</li>
+            <li>Create a <strong>Bedrock Knowledge Base</strong> pointed at S3 — Bedrock automatically chunks, embeds, and creates an <strong>OpenSearch Serverless</strong> vector index for you.</li>
+            <li>Attach <strong>Bedrock Guardrails</strong> for PII masking, denied topics, and grounding/relevance checks.</li>
+            <li>Expose via a tiny <strong>AWS Lambda + API Gateway</strong> endpoint (protected by <strong>Cognito</strong>) and keep our <code>evals.py</code> CI gate pointed at that API!</li>
+          </ol>
+          <p><strong>Tradeoff:</strong> Very fast setup, but less control over custom RRF weights, custom feedback-boosted rerankers, and exact sentence-level extractive fallbacks.</p>
+        </div>
+
+        <div class="aws-panel card" id="pathB">
+          <h3>Path B — Deploy This Exact Repo on ECS Fargate (Full Production Control)</h3>
+          <p><strong>Best when:</strong> Moving to regulated banking production where you need custom hybrid search, version-aware reranking, HITL feedback boosts, strict audit trails, and zero vendor lock-in.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Local File in This Repo</th><th>AWS Replacement</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td><code>data/occ_handbook/*.pdf</code></td><td><strong>Amazon S3</strong> (encrypted, versioned)</td><td>Trigger ingestion automatically on upload via EventBridge.</td></tr>
+                <tr><td><code>ingestion.py</code></td><td><strong>Lambda / ECS Task</strong> + Textract + Comprehend</td><td>Handles OCR, tables, and NER PII redaction at scale.</td></tr>
+                <tr><td><code>retrieval.py</code> (BM25 + Vector)</td><td><strong>OpenSearch Serverless</strong> (or Aurora pgvector)</td><td>Supports hybrid BM25 + k-NN vector + metadata RBAC pre-filters.</td></tr>
+                <tr><td><code>generation.py</code> (Generator port)</td><td><strong>Amazon Bedrock</strong> via VPC Endpoint</td><td>Data stays inside AWS backbone; zero training on your prompts.</td></tr>
+                <tr><td><code>feedback.db</code> (SQLite)</td><td><strong>Amazon RDS PostgreSQL</strong></td><td>Multi-AZ, automated backups, supports multiple ECS tasks.</td></tr>
+                <tr><td><code>audit_traces.jsonl</code></td><td><strong>Kinesis Firehose → S3 Object Lock (WORM)</strong></td><td>Immutable 7-year compliance retention + Athena SQL querying.</td></tr>
+                <tr><td><code>Dockerfile</code> + <code>api.py</code></td><td><strong>ECR + ECS Fargate + ALB + WAF</strong></td><td>Non-root container; ALB polls <code>/healthz</code> &amp; <code>/readyz</code>.</td></tr>
+                <tr><td>Role header / dropdown</td><td><strong>Amazon Cognito / Okta (OIDC JWT)</strong></td><td>Verify JWT signature at API Gateway/ALB; extract role claims securely.</td></tr>
+                <tr><td><code>.env.example</code></td><td><strong>AWS Secrets Manager / SSM Parameter Store</strong></td><td>Inject config &amp; secrets at runtime—zero secrets in Docker images.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Example commands to containerize & push THIS repo to AWS ECR (after installing Docker & AWS CLI)
+aws ecr create-repository --repository-name callcenter-rag --region us-east-1
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin &lt;ACCOUNT_ID&gt;.dkr.ecr.us-east-1.amazonaws.com
+
+docker build -t callcenter-rag:v0.1.0 .
+docker tag callcenter-rag:v0.1.0 &lt;ACCOUNT_ID&gt;.dkr.ecr.us-east-1.amazonaws.com/callcenter-rag:v0.1.0
+docker push &lt;ACCOUNT_ID&gt;.dkr.ecr.us-east-1.amazonaws.com/callcenter-rag:v0.1.0
+# Then create an ECS Fargate Service pointing to that image on port 8080 with HealthCheck path /healthz</code></pre>
+        </div>
+
+        <div class="card">
+          <h3>AWS Pre-Flight Setup Checklist (Interactive — Check Off As You Go!)</h3>
+          <ul class="checklist">
+            <li><input type="checkbox" /> <span><strong>IAM &amp; Security:</strong> Never use the root account; create least-privilege IAM roles (separate roles for ECS task, ingestion Lambda, and GitHub Actions via OIDC—no long-lived AWS keys!).</span></li>
+            <li><input type="checkbox" /> <span><strong>Networking (VPC):</strong> Put ECS Fargate, RDS, and OpenSearch inside <strong>private subnets</strong>. Only the ALB/API Gateway faces public HTTPS. Add VPC Endpoints (PrivateLink) for Bedrock, S3, ECR, and CloudWatch Logs.</span></li>
+            <li><input type="checkbox" /> <span><strong>Encryption:</strong> Create a customer-managed <strong>KMS key</strong> for S3 PDFs, S3 audit logs, OpenSearch, RDS, and Secrets Manager. Enable TLS 1.2+ on ALB via ACM certificate.</span></li>
+            <li><input type="checkbox" /> <span><strong>Bedrock Model Access:</strong> Request access to chosen embedding + LLM models in your target region and configure Bedrock Guardrails.</span></li>
+            <li><input type="checkbox" /> <span><strong>Observability &amp; Alarms:</strong> Ship container logs to CloudWatch, enable AWS X-Ray tracing, and add alarms for 5xx errors, P95 latency &gt; 3s, <code>/readyz</code> failing, and abnormal abstention spikes.</span></li>
+            <li><input type="checkbox" /> <span><strong>FinOps / Cost Control (Crucial for POCs!):</strong> Set an <strong>AWS Budgets alert</strong> ($20–$50 for sandbox!). Watch out: <em>OpenSearch Serverless</em> has a minimum OCU baseline cost even when idle—for ultra-cheap personal POCs, prefer <strong>Bedrock + S3 + Lambda + SQLite/DynamoDB or small Aurora/Qdrant container</strong> and tear down unused resources immediately after demos!</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 12 -->
+      <section id="run-poc">
+        <h2 class="sec-title"><span class="sec-num">12</span> How to Run This POC Locally (Zero Downloads)</h2>
+        <p class="sec-lead">Copy-paste these PowerShell commands from <code>rag_callcenter_poc</code> to run tests, ingestion, evals, CLI queries, and the browser console on your system.</p>
+
+        <div class="card">
+          <h3>Step 1 — Setup Session Variables</h3>
+          <pre id="cmd-setup"><code>cd e:\Gen_AI_Projects_POCs\banking_agentic_ai\POCs\rag_callcenter_poc
+$py = "C:\Users\akash\AppData\Roaming\uv\python\cpython-3.12.12-windows-x86_64-none\python.exe"
+$env:PYTHONPATH = "src"</code></pre>
+
+          <h3>Step 2 — Run Full Pipeline (Tests → Ingest → Eval → Query)</h3>
+          <pre><code># 1. Unit &amp; integration tests (10/10 passing)
+&amp; $py -m unittest discover -s tests -p "test_*.py" -v
+
+# 2. Ingest existing local data/index.json + SHA-256 hash local PDFs
+&amp; $py -m callcenter_rag.cli ingest --source-mode index --input-index data/index.json
+
+# 3. Run offline evaluation &amp; safety gate (writes artifacts/runtime/eval_report.md)
+&amp; $py -m callcenter_rag.cli eval --fail-on-regression
+
+# 4. Run a query with fake PII (watch redaction + citations + live-assist)
+&amp; $py -m callcenter_rag.cli query "Customer SSN 123-45-6789 asked what adverse action means under FCRA." --role general_agent
+
+# 5. Record feedback &amp; inspect metrics
+&amp; $py -m callcenter_rag.cli feedback --trace-id &lt;TRACE_ID&gt; --rating 1 --reason helpful --chunk-id &lt;CHUNK_ID&gt;
+&amp; $py -m callcenter_rag.cli metrics</code></pre>
+
+          <h3>Step 3 — Start the Web Console &amp; REST API</h3>
+          <pre><code>&amp; $py -m callcenter_rag.cli serve --host 127.0.0.1 --port 8080</code></pre>
+          <p>Open <strong><code>http://127.0.0.1:8080/</code></strong> in your browser (plain <code>http://</code>, not <code>https://</code>). Press <code>Ctrl+C</code> in PowerShell to stop the server.</p>
+
+          <h3>Step 4 — Optional: Test Endpoints from a Second PowerShell Window</h3>
+          <pre><code>Invoke-RestMethod http://127.0.0.1:8080/healthz
+Invoke-RestMethod http://127.0.0.1:8080/readyz
+
+$body = @{ query = "What is adverse action under ECOA and FCRA?"; role = "general_agent" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/v1/query -ContentType "application/json" -Body $body
+
+Invoke-RestMethod http://127.0.0.1:8080/v1/metrics
+Invoke-RestMethod http://127.0.0.1:8080/v1/evals/latest</code></pre>
+          <div class="callout green">
+            <strong>Optional LLM Mode</strong>
+            By default, it runs 100% offline using <code>extractive_local</code>. To enable OpenAI synthesis later, install the optional package (<code>pip install openai</code>) and set <code>$env:OPENAI_API_KEY = "..."</code> before starting the server.
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p><strong>FDE &amp; AI Strategist Master Guide</strong> — Generated directly from your verified local repository (<code>src/callcenter_rag/</code>, <code>10/10</code> tests passing, eval gate <code>PASS</code>).</p>
+        <p>Also inspect: <code>docs/ARCHITECTURE_AND_FDE_GUIDE.md</code> · <code>docs/RUNBOOK.md</code> · <code>docs/adr/</code> · <code>artifacts/runtime/eval_report.md</code></p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Dark / Light mode toggle
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    // Reading progress bar + TOC active highlight
+    const progress = document.getElementById("progress");
+    const sections = [...document.querySelectorAll("main section")];
+    const tocLinks = [...document.querySelectorAll("nav.toc a")];
+
+    window.addEventListener("scroll", () => {
+      const scrolled = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = (max > 0 ? (scrolled / max) * 100 : 0) + "%";
+
+      let current = sections[0]?.id;
+      for (const sec of sections) {
+        if (sec.offsetTop - 90 <= scrolled) current = sec.id;
+      }
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+    });
+
+    // Interactive Query Walkthrough
+    const steps = [
+      {
+        title: "Input: Raw Live Call-Center Request",
+        file: "api.py → schemas.QueryRequest",
+        body: "An agent on a live call types a question—and accidentally pastes the customer's SSN into the search box.",
+        code: `{
+  "query": "Customer SSN 123-45-6789 asked what adverse action means under FCRA and ECOA.",
+  "role": "general_agent",
+  "agent_id": "agent-42"
+}`
+      },
+      {
+        title: "Stage 1: Input Guardrails (~0.2 ms)",
+        file: "guardrails.py",
+        body: "Before touching search, an LLM, or logs, deterministic regex strips the SSN and checks for prompt-injection attacks (e.g., 'ignore previous instructions').",
+        code: `safe_query: "Customer SSN [REDACTED_SSN] asked what adverse action means under FCRA and ECOA."
+pii_redacted_counts: { "ssn": 1 }
+injection_flagged: false`
+      },
+      {
+        title: "Stage 2: Hybrid Retrieval + RBAC (~15–28 ms)",
+        file: "retrieval.py → HybridRetriever",
+        body: "We first restrict allowed categories for 'general_agent' (blocks securitization/commercial lending). Then BM25 (exact terms like 'FCRA', 'ECOA') AND vector cosine similarity each return top 24 candidates, fused by Reciprocal Rank Fusion (0.6 BM25 + 0.4 Vector).",
+        code: `allowed_categories: {"consumer_protection", "credit_losses", "general_policy", "cra", "insurance"}
+candidate_pool: 24 chunks fused by RRF (rrf_k = 60)
+top candidate: Fair Credit Reporting Act (p. 4, consumer_protection, legacy)`
+      },
+      {
+        title: "Stage 3: Reranking + Live Feedback Boost (~0.5 ms)",
+        file: "reranking.py → HeuristicReranker",
+        body: "Each candidate gets adjusted for exact phrase matches ('adverse action'), title overlap, version preference (+0.08 if 'current'), TOC penalties, and bounded thumbs up/down signals from SQLite feedback.db.",
+        code: `[1] FCRA p. 4  -> final_score = 1.1435  (phrase_match + title_match)
+[2] FCRA p. 22 -> final_score = 1.0951
+[3] FCRA p. 28 -> final_score = 1.0660`
+      },
+      {
+        title: "Stage 4: Confidence Gate & Grounded Generation (~1 ms local)",
+        file: "generation.py → compute_confidence() + Generator",
+        body: "Confidence combines query-term coverage + cosine + BM25. Here it is 0.617 >= 0.55, so we proceed! Extractive mode quotes the top matching sentences verbatim with [1], [2], [3]. (With OPENAI_API_KEY set, GPT-4o-mini synthesizes from those exact passages at temp=0.)",
+        code: `confidence: 0.617 (threshold = 0.55 -> PROCEED, abstained = false)
+provider: "extractive_local"
+answer: "Based on the retrieved OCC policy handbook passages:
+- Adverse Action The term adverse action has the same meaning as used in § 701(d)(6) ... [1]"`
+      },
+      {
+        title: "Stage 5: Verify Citations, Log Audit Trace & Return Live-Assist",
+        file: "guardrails.py + observability.py + service.py",
+        body: "Post-generation checks verify every [N] maps to a real chunk and zero PII leaked. A PII-free JSONL audit record is appended to audit_traces.jsonl, and the UI receives answer + citations + 3 suggested prompts + 2 response templates.",
+        code: `{
+  "trace_id": "0fd146a49aab41c9",
+  "query_redacted": "Customer SSN [REDACTED_SSN] asked...",
+  "confidence": 0.617,
+  "abstained": false,
+  "total_latency_ms": 26.84,
+  "prompt_version": "grounded_qa_v1"
+}`
+      }
+    ];
+
+    const stepPanel = document.getElementById("stepPanel");
+    function renderStep(i) {
+      const s = steps[i];
+      stepPanel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:1.02rem;">${s.title}</strong>
+          <span class="badge b-blue">${s.file}</span>
+        </div>
+        <p style="margin:6px 0 10px;font-size:0.92rem;">${s.body}</p>
+        <pre style="margin:0;"><code>${s.code}</code></pre>`;
+    }
+    document.querySelectorAll("#stepperTabs .step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#stepperTabs .step-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderStep(Number(btn.dataset.step));
+      });
+    });
+    renderStep(0);
+
+    // Searchable Glossary
+    const glossary = [
+      { term: "RAG (Retrieval-Augmented Generation)", def: "Finding relevant documents first and giving them to an AI to answer from—like an open-book exam.", use: "Say: 'RAG keeps answers fresh, cited, and permissioned without retraining.'" },
+      { term: "Chunking & Overlap", def: "Splitting long PDFs into small searchable pieces (200 words here) with shared edges (40 words) so sentences aren't cut in half.", use: "Say: 'We use 20% overlap to preserve boundary context.'" },
+      { term: "BM25", def: "Classic smart keyword search algorithm that rewards rare exact matches (like '12 CFR 536.30' or 'CECL').", use: "Say: 'BM25 covers lexical precision for legal codes.'" },
+      { term: "Embeddings & Cosine Similarity", def: "Converting text into lists of numbers (vectors) so sentences with similar meaning sit close together; cosine measures angle closeness.", use: "Say: 'Dense embeddings capture semantic paraphrases.'" },
+      { term: "Hybrid Retrieval", def: "Running keyword (BM25) AND vector search together so you get both exact codes and meaning.", use: "Say: 'Hybrid search avoids blind spots of either retriever alone.'" },
+      { term: "RRF (Reciprocal Rank Fusion)", def: "Fairly merging two ranked lists using position (1 / (k + rank)) instead of raw incompatible scores.", use: "Say: 'RRF avoids fragile score calibration.'" },
+      { term: "Reranker / Cross-Encoder", def: "A slower, smarter second pass that re-orders the top ~25 candidates to put the absolute best 3–5 on top.", use: "Say: 'Bi-encoder for recall, reranker for precision.'" },
+      { term: "Hallucination", def: "When an AI confidently makes up fake facts, numbers, or rules that aren't in the source docs.", use: "Say: 'We mitigate hallucinations via grounding, abstention, and citation checks.'" },
+      { term: "Grounding & Provenance", def: "Proving every claim came from a real, traceable source document, page number, and file hash (SHA-256).", use: "Say: 'Manifest + page citations give end-to-end provenance.'" },
+      { term: "Abstention & Calibration", def: "Teaching the system to say 'I don't know—escalate' when confidence drops below a data-backed threshold.", use: "Say: 'In banking, a false refusal is cheaper than a confident error.'" },
+      { term: "Guardrails", def: "Automated safety rules wrapping inputs and outputs (PII masking, injection blocking, citation checks).", use: "Say: 'Deterministic guardrails enforce non-negotiable policy.'" },
+      { term: "PII Redaction", def: "Masking personal sensitive info (SSN, card, phone, email, account) before storage or sending to an LLM.", use: "Say: 'Zero raw PII hits the LLM or audit log.'" },
+      { term: "Prompt Injection", def: "A malicious query (or hidden text in a doc) trying to trick the AI into ignoring its rules or leaking secrets.", use: "Say: 'Treated as untrusted input and blocked pre-generation.'" },
+      { term: "RBAC / ACL", def: "Role-Based Access Control / Access Control Lists—deciding which user roles are allowed to search which documents.", use: "Say: 'Enforced as a pre-filter inside retrieval, never via prompts.'" },
+      { term: "HITL (Human-in-the-Loop)", def: "Capturing thumbs up/down, reason tags, and corrections from real agents so the system improves over time.", use: "Say: 'Closes the loop safely without blind online retraining.'" },
+      { term: "Hit@K", def: "Out of all test questions, what % had the right document inside the top K results (our Hit@5 = 100%).", use: "Say: 'Measures whether retrieval found the right evidence.'" },
+      { term: "MRR (Mean Reciprocal Rank)", def: "How high up the right document appeared (rank 1 = 1.0, rank 2 = 0.5, rank 3 = 0.33; ours = 0.950).", use: "Say: 'Rewards putting the best citation first.'" },
+      { term: "P50 / P95 Latency", def: "Median speed (P50) and worst-case for 95% of users (P95)—far better than averages, which hide slow spikes.", use: "Say: 'Our P95 is 33.6 ms locally against a 3,000 ms SLA.'" },
+      { term: "Trace ID", def: "A unique receipt number attached to every single query linking the question, retrieved chunks, answer, and feedback.", use: "Say: 'Essential for debugging and regulatory audits.'" },
+      { term: "Ports & Adapters (Hexagonal)", def: "Designing code around clean interfaces so you can swap local stubs for cloud services without rewriting core logic.", use: "Say: 'De-risks the pilot while staying cloud-ready.'" },
+      { term: "ADR (Arch Decision Record)", def: "Short 1-page doc explaining what architecture choice was made, why, and its tradeoffs.", use: "Say: 'Keeps technical decisions transparent for teams.'" },
+      { term: "CI Eval Gate", def: "Automated test in GitHub Actions that fails the build if answer accuracy, safety, or speed drops.", use: "Say: 'Prevents shipping silent prompt or chunking regressions.'" },
+      { term: "AHT & FCR", def: "Average Handle Time (how fast a call finishes) and First-Call Resolution (solved without needing a callback).", use: "Say: 'The two call-center KPIs executives actually buy.'" },
+      { term: "WORM Storage", def: "Write-Once-Read-Many immutable storage (AWS S3 Object Lock) required by banks so audit logs can't be tampered with.", use: "Say: 'Supports 7-year banking retention rules.'" },
+      { term: "VPC PrivateLink", def: "Private network tunnel inside AWS so requests to Bedrock/S3 never travel over the public internet.", use: "Say: 'Satisfies strict infosec egress policies.'" },
+      { term: "Liveness vs Readiness", def: "/healthz checks if the server is alive; /readyz checks if the index is loaded and ready for traffic.", use: "Say: 'Prevents load balancers routing traffic to unready pods.'" }
+    ];
+
+    const glossaryGrid = document.getElementById("glossaryGrid");
+    function renderGlossary(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const items = glossary.filter((g) => !q || (g.term + " " + g.def + " " + g.use).toLowerCase().includes(q));
+      glossaryGrid.innerHTML = items.map((g) => `
+        <div class="g-card">
+          <div class="g-term">${g.term}</div>
+          <div class="g-def">${g.def}</div>
+          <div class="g-use"><em>${g.use}</em></div>
+        </div>`).join("") || "<p style='color:var(--muted)'>No matching terms found.</p>";
+    }
+    document.getElementById("glossarySearch").addEventListener("input", (e) => renderGlossary(e.target.value));
+    renderGlossary();
+
+    // AWS Path Tabs
+    document.querySelectorAll("[data-aws]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-aws]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".aws-panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(btn.dataset.aws).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

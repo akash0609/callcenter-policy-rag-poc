@@ -1,0 +1,44 @@
+name: CI & Eval Regression Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit & integration tests (zero-dependency core)
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Ingest local index and run offline evaluation gate
+        env:
+          PYTHONPATH: src
+        run: |
+          if [ -f data/index.json ]; then
+            python -m callcenter_rag.cli ingest --source-mode index --input-index data/index.json
+            python -m callcenter_rag.cli eval --fail-on-regression
+          else
+            echo "data/index.json not present in repo; skipping corpus eval gate."
+          fi
+
+      - name: Upload evaluation report artifact
+        if: always() && hashFiles('artifacts/runtime/eval_report.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: artifacts/runtime/eval_report.*

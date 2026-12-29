@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "callcenter-rag"
+version = "0.1.0"
+description = "Production-structured, provenance-first banking call-center RAG pipeline with zero-dependency core runtime and pluggable enterprise adapters."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pypdf>=5.0.0"]
+openai = ["openai>=1.50.0"]
+api = ["fastapi>=0.115.0", "uvicorn>=0.32.0", "pydantic>=2.9.0"]
+ui = ["streamlit>=1.40.0"]
+dev = ["pytest>=8.0.0", "ruff>=0.7.0", "httpx>=0.27.0"]
+
+[project.scripts]
+callcenter-rag = "callcenter_rag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]

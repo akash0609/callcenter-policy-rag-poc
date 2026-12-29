@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADLC, Harness Engineering &amp; AI Engineering Map — Call-Center RAG POC</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --border: #d7e0ee;
+      --text: #152036;
+      --muted: #52627c;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #e8f0fe;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --bg: #0a1020;
+      --surface: #111a2e;
+      --surface-2: #17233b;
+      --border: #263554;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #818cf8;
+      --accent-soft: #1e1b4b;
+      --teal: #2dd4bf;
+      --teal-soft: #103235;
+      --amber: #fbbf24;
+      --amber-soft: #36280d;
+      --red: #f87171;
+      --red-soft: #3b171b;
+      --green: #4ade80;
+      --green-soft: #123120;
+      --blue: #60a5fa;
+      --blue-soft: #172a4d;
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    #progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      z-index: 1000;
+    }
+    .layout { display: grid; grid-template-columns: 268px 1fr; min-height: 100vh; }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.toc { position: relative !important; height: auto !important; border-right: none !important; border-bottom: 1px solid var(--border); }
+    }
+    nav.toc {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      padding: 22px 16px; background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.96rem; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); margin-bottom: 12px; }
+    .toc-group { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 12px 0 4px 8px; }
+    nav.toc a { text-decoration: none; color: var(--muted); font-size: 0.84rem; padding: 6px 10px; border-radius: 8px; display: block; }
+    nav.toc a:hover, nav.toc a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .theme-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 0.76rem; font-weight: 600;
+    }
+    main { max-width: 980px; width: 100%; margin: 0 auto; padding: 28px 34px 90px; }
+    @media (max-width: 640px) { main { padding: 18px 16px 70px; } }
+
+    .hero {
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 48%, #0f766e 100%);
+      color: #fff; border-radius: 16px; padding: 34px 32px; margin-bottom: 28px; box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px; padding: 4px 12px; font-size: 0.75rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 1.9rem; line-height: 1.22; }
+    .hero p { margin: 0; font-size: 1.01rem; opacity: 0.94; max-width: 740px; }
+
+    section { margin-bottom: 36px; scroll-margin-top: 22px; }
+    h2.sec-title {
+      font-size: 1.38rem; margin: 0 0 6px; display: flex; align-items: center; gap: 10px;
+      padding-bottom: 8px; border-bottom: 2px solid var(--border);
+    }
+    .sec-num {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+      border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 0.85rem; font-weight: 800; flex-shrink: 0;
+    }
+    .sec-lead { color: var(--muted); margin: 8px 0 16px; font-size: 0.96rem; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.04rem; }
+    .card p:last-child { margin-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .callout {
+      border-left: 4px solid var(--accent); background: var(--accent-soft);
+      padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 0.92rem;
+    }
+    .callout.teal { border-color: var(--teal); background: var(--teal-soft); }
+    .callout.amber { border-color: var(--amber); background: var(--amber-soft); }
+    .callout.green { border-color: var(--green); background: var(--green-soft); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.87rem;
+      background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .b-accent { background: var(--accent-soft); color: var(--accent); }
+    .b-teal { background: var(--teal-soft); color: var(--teal); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-blue { background: var(--blue-soft); color: var(--blue); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em; background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px;
+    }
+
+    .diagram-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; overflow-x: auto; margin: 14px 0; box-shadow: var(--shadow);
+    }
+    .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .diagram-caption { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+
+    .search-bar {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text); font: inherit; margin-bottom: 14px;
+    }
+    .search-bar:focus { outline: none; border-color: var(--accent); }
+    .term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .t-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; box-shadow: var(--shadow); }
+    .t-title { font-weight: 800; color: var(--accent); font-size: 0.94rem; margin-bottom: 4px; }
+    .t-def { font-size: 0.84rem; margin-bottom: 6px; }
+    .t-map { font-size: 0.79rem; color: var(--teal); background: var(--teal-soft); padding: 5px 8px; border-radius: 6px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding-top: 24px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div id="progress"></div>
+  <div class="layout">
+    <nav class="toc" aria-label="Guide Navigation">
+      <div class="brand">
+        <span>ADLC &amp; Harness Guide</span>
+        <button class="theme-btn" id="themeBtn" type="button">Dark</button>
+      </div>
+      <div class="brand-sub">Call-Center RAG POC Mapped</div>
+
+      <div class="toc-group">Core Frameworks</div>
+      <a href="#why">1. The Big Idea</a>
+      <a href="#adlc">2. ADLC Mapped to This POC</a>
+      <a href="#harness">3. Harness Engineering</a>
+      <a href="#boundaries">4. Deterministic vs. Probabilistic</a>
+
+      <div class="toc-group">Modern AI Engineering</div>
+      <a href="#disciplines">5. Prompt vs. Context vs. Harness</a>
+      <a href="#edd">6. Eval-Driven Development (EDD)</a>
+      <a href="#flywheel">7. Data Flywheel &amp; Drift</a>
+      <a href="#glossary">8. Searchable AI Engineering Map</a>
+      <a href="#interview">9. How to Sound Like a Senior AI Eng</a>
+    </nav>
+
+    <main>
+      <div class="hero">
+        <div class="hero-tag">COMPANION TO FDE_AI_ARCHITECT_GUIDE.HTML</div>
+        <h1>ADLC, Harness Engineering &amp; Modern AI Engineering — Mapped to This POC</h1>
+        <p>You keep hearing buzzwords like <strong>ADLC</strong>, <strong>Harness Engineering</strong>, <strong>Context Engineering</strong>, <strong>Compound AI Systems</strong>, and <strong>EDD</strong>. This guide maps every single one directly onto the real files in <code>src/callcenter_rag/</code>.</p>
+      </div>
+
+      <!-- SECTION 1 -->
+      <section id="why">
+        <h2 class="sec-title"><span class="sec-num">1</span> The Big Idea: The Model Is Only ~10% of the System</h2>
+        <p class="sec-lead">Junior engineers think AI engineering = calling an LLM with a clever prompt. Senior AI engineers know the <strong>LLM is just a tiny engine</strong>—everything around it (data, retrieval, guardrails, evals, audit logs, feedback) is what makes it safe to ship.</p>
+
+        <div class="callout teal">
+          <strong>Simple Analogy</strong>
+          Think of a horse or a racecar engine. By itself, it's powerful—but unpredictable and dangerous. <strong>Harness engineering</strong> builds the steering wheel, brakes, seatbelt, dashboard, and crash-test track around it. <strong>ADLC</strong> is the repeatable process your team follows to design, test, launch, monitor, and improve it continuously.
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge b-accent">ADLC</span>
+            <h3>The Lifecycle</h3>
+            <p>How you take an AI system from <em>idea → data → build → eval → deploy → monitor → improve</em> in a repeatable loop.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-teal">Harness Engineering</span>
+            <h3>The Safety &amp; Test Rig</h3>
+            <p>The code wrapping the model: guardrails, retrieval, tool contracts, abstention, eval runners, traces, and CI gates.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-blue">Compound AI System</span>
+            <h3>The Architecture</h3>
+            <p>Multiple specialized components working together (BM25 + Vector + Reranker + Rules + LLM) instead of one giant model call.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="adlc">
+        <h2 class="sec-title"><span class="sec-num">2</span> ADLC (AI / Agentic Development Lifecycle) Mapped to This POC</h2>
+        <p class="sec-lead">Traditional <strong>SDLC</strong> assumes code is deterministic (same input = same output). <strong>ADLC</strong> adapts that lifecycle for probabilistic AI systems where <em>data, prompts, thresholds, and models</em> can all change behavior.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 920 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ADLC Cycle">
+            <defs>
+              <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+              </marker>
+            </defs>
+            <g font-family="-apple-system,Segoe UI,sans-serif" text-anchor="middle">
+              <rect x="12" y="30" width="114" height="62" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+              <text x="69" y="57" font-size="11" font-weight="700" fill="#3730a3">1. Scope</text>
+              <text x="69" y="74" font-size="9" fill="#475569">prd.md</text>
+
+              <line x1="126" y1="61" x2="142" y2="61" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#a1)"/>
+
+              <rect x="145" y="30" width="114" height="62" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+              <text x="202" y="57" font-size="11" font-weight="700" fill="#3730a3">2. Data &amp; Gov</text>
+              <text x="202" y="74" font-size="9" fill="#475569">ingestion.py</text>
+
+              <line x1="259" y1="61" x2="275" y2="61" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#a1)"/>
+
+              <rect x="278" y="30" width="114" height="62" rx="10" fill="#e6f7f5" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="335" y="57" font-size="11" font-weight="700" fill="#0f766e">3. Build</text>
+              <text x="335" y="74" font-size="9" fill="#475569">service.py</text>
+
+              <line x1="392" y1="61" x2="408" y2="61" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#a1)"/>
+
+              <rect x="411" y="30" width="114" height="62" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+              <text x="468" y="57" font-size="11" font-weight="700" fill="#92400e">4. Eval &amp; Gate</text>
+              <text x="468" y="74" font-size="9" fill="#475569">evals.py + CI</text>
+
+              <line x1="525" y1="61" x2="541" y2="61" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#a1)"/>
+
+              <rect x="544" y="30" width="114" height="62" rx="10" fill="#e8f0fe" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="601" y="57" font-size="11" font-weight="700" fill="#1d4ed8">5. Deploy</text>
+              <text x="601" y="74" font-size="9" fill="#475569">Dockerfile/api</text>
+
+              <line x1="658" y1="61" x2="674" y2="61" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#a1)"/>
+
+              <rect x="677" y="30" width="114" height="62" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+              <text x="734" y="57" font-size="11" font-weight="700" fill="#166534">6. Observe</text>
+              <text x="734" y="74" font-size="9" fill="#475569">observability.py</text>
+
+              <line x1="791" y1="61" x2="807" y2="61" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#a1)"/>
+
+              <rect x="810" y="30" width="98" height="62" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="859" y="57" font-size="11" font-weight="700" fill="#5b21b6">7. Learn</text>
+              <text x="859" y="74" font-size="9" fill="#475569">feedback.py</text>
+
+              <path d="M 859 92 L 859 132 L 202 132 L 202 94" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#a1)"/>
+              <text x="530" y="127" font-size="9.5" font-weight="700" fill="#5b21b6">Continuous Improvement Loop: new docs, eval cases, and rerank boosts</text>
+            </g>
+          </svg>
+          <div class="diagram-caption">Figure 1 — Every stage of ADLC maps 1-to-1 to real artifacts in this repository.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ADLC Stage</th><th>What Happens Here</th><th>Exact File(s) in This POC</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Scope &amp; Design</strong></td><td>Business KPIs (AHT, FCR), acceptance criteria, ADRs</td><td><code>prd.md</code>, <code>docs/adr/001..003.md</code></td><td><span class="badge b-green">Done</span></td></tr>
+              <tr><td><strong>2. Data &amp; Governance</strong></td><td>Provenance hashes, cleaning, PII stripping, versioning</td><td><code>ingestion.py</code>, <code>manifest.json</code>, <code>ingest_report.json</code></td><td><span class="badge b-green">Done</span></td></tr>
+              <tr><td><strong>3. Build (Orchestration)</strong></td><td>Typed contracts, hybrid retrieval, rerank, prompt templates</td><td><code>schemas.py</code>, <code>retrieval.py</code>, <code>reranking.py</code>, <code>generation.py</code>, <code>configs/</code></td><td><span class="badge b-green">Done</span></td></tr>
+              <tr><td><strong>4. Eval &amp; Safety Gate</strong></td><td>Golden dataset, automated scoring, red-team checks, CI block</td><td><code>evals/golden_queries.jsonl</code>, <code>evals.py</code>, <code>.github/workflows/ci.yml</code></td><td><span class="badge b-green">Done</span></td></tr>
+              <tr><td><strong>5. Deploy &amp; Serve</strong></td><td>Non-root container, health/readiness probes, REST API, UI</td><td><code>Dockerfile</code>, <code>api.py</code>, <code>ui.py</code>, <code>cli.py</code></td><td><span class="badge b-teal">Local Ready</span></td></tr>
+              <tr><td><strong>6. Observe &amp; Audit</strong></td><td>Trace IDs, P50/P95 latency, abstention rate, zero-PII JSONL</td><td><code>observability.py</code>, <code>audit_traces.jsonl</code>, <code>docs/RUNBOOK.md</code></td><td><span class="badge b-green">Done</span></td></tr>
+              <tr><td><strong>7. Feedback &amp; Iterate</strong></td><td>HITL thumbs/reason tags, bounded rerank boosts, curation</td><td><code>feedback.py</code>, <code>feedback.db</code></td><td><span class="badge b-green">Done</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="harness">
+        <h2 class="sec-title"><span class="sec-num">3</span> Harness Engineering: The Wrapper That Makes AI Reliable</h2>
+        <p class="sec-lead"><strong>Harness engineering</strong> is the discipline of building everything <em>around</em> the model—sandboxes, input/output checks, context builders, tool schemas, retries, eval harnesses, and telemetry—so the system behaves predictably even when the model is imperfect.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harness Engineering Layers">
+            <rect x="20" y="15" width="840" height="215" rx="16" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="40" y="40" font-size="11.5" font-weight="800" fill="#3730a3">OUTER HARNESS: CI EVAL GATE (evals.py) + OBSERVABILITY (observability.py) + CONFIG/ADRs (configs/)</text>
+
+            <rect x="52" y="56" width="776" height="150" rx="14" fill="#e6f7f5" stroke="#0d9488" stroke-width="1.8"/>
+            <text x="72" y="79" font-size="11" font-weight="700" fill="#0f766e">RUNTIME HARNESS: GUARDRAILS (guardrails.py) + RBAC PRE-FILTER + CITATION VERIFIER + ABSTENTION GATE</text>
+
+            <rect x="86" y="96" width="215" height="88" rx="10" fill="#ffffff" stroke="#0d9488"/>
+            <text x="193" y="122" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">Context Engine</text>
+            <text x="193" y="140" font-size="9.5" text-anchor="middle" fill="#475569">retrieval.py + reranking.py</text>
+            <text x="193" y="156" font-size="9" text-anchor="middle" fill="#0f766e">Only authorized, top-ranked,</text>
+            <text x="193" y="169" font-size="9" text-anchor="middle" fill="#0f766e">version-tagged chunks enter</text>
+
+            <rect x="332" y="96" width="215" height="88" rx="10" fill="#1e1b4b" stroke="#4f46e5" stroke-width="2"/>
+            <text x="439" y="126" font-size="11.5" font-weight="800" text-anchor="middle" fill="#ffffff">CORE MODEL / GENERATOR</text>
+            <text x="439" y="145" font-size="9.5" text-anchor="middle" fill="#c7d2fe">generation.py (Swappable!)</text>
+            <text x="439" y="163" font-size="9" text-anchor="middle" fill="#a5b4fc">extractive_local | OpenAI | Bedrock</text>
+
+            <rect x="578" y="96" width="215" height="88" rx="10" fill="#ffffff" stroke="#0d9488"/>
+            <text x="685" y="122" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">Feedback &amp; Recovery</text>
+            <text x="685" y="140" font-size="9.5" text-anchor="middle" fill="#475569">feedback.py + fallback msgs</text>
+            <text x="685" y="156" font-size="9" text-anchor="middle" fill="#0f766e">If conf &lt; 0.55 or bad [N],</text>
+            <text x="685" y="169" font-size="9" text-anchor="middle" fill="#0f766e">withhold &amp; escalate safely</text>
+          </svg>
+          <div class="diagram-caption">Figure 2 — Notice how small the model box is compared to the harness protecting it. That same harness protects <em>any</em> model you plug in.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>What a Good Harness Gives You</h3>
+            <ul>
+              <li><strong>Safety boundaries:</strong> PII never enters the model or logs; prompt injections are stopped deterministically.</li>
+              <li><strong>Swappability:</strong> Plug in <code>OpenAI</code>, <code>Bedrock</code>, or <code>extractive_local</code> without rewriting safety logic.</li>
+              <li><strong>Reproducibility:</strong> Every run stamps <code>prompt_version</code>, <code>trace_id</code>, and retrieved chunk IDs.</li>
+              <li><strong>Fast debugging:</strong> When an answer is wrong, you instantly see whether <em>retrieval</em>, <em>reranking</em>, <em>threshold</em>, or <em>generation</em> failed.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Agent Harness vs. RAG Harness</h3>
+            <p>Our POC is a <strong>single-turn RAG harness</strong> (fixed deterministic flow). In an <strong>agentic harness</strong> (like coding agents or multi-step banking workflows), you add:</p>
+            <ul>
+              <li><strong>Tool-use sandboxes</strong> (allow-lists, read-only vs write approvals)</li>
+              <li><strong>Step/cost budgets</strong> (max iterations, token caps)</li>
+              <li><strong>Human-in-the-loop checkpoints</strong> before irreversible actions</li>
+              <li><strong>Session memory &amp; compaction</strong> across long conversations</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="boundaries">
+        <h2 class="sec-title"><span class="sec-num">4</span> Deterministic vs. Probabilistic Boundaries</h2>
+        <p class="sec-lead">One of the smartest architectural instincts in AI engineering: <strong>never use a probabilistic LLM for something deterministic code can guarantee 100%.</strong></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Task</th><th>Type Used in This POC</th><th>Why?</th></tr></thead>
+            <tbody>
+              <tr><td>PII masking (SSN, card, email, phone, account)</td><td><span class="badge b-green">Deterministic</span> (regex)</td><td>Must run 100% reliably before data leaves the boundary.</td></tr>
+              <tr><td>RBAC document access filtering</td><td><span class="badge b-green">Deterministic</span> (pre-filter)</td><td>Security cannot depend on an LLM "obeying" a prompt.</td></tr>
+              <tr><td>Citation ID verification (<code>[1]</code>, <code>[2]</code>)</td><td><span class="badge b-green">Deterministic</span> (parser)</td><td>Mathematically confirms no invented citation numbers.</td></tr>
+              <tr><td>Confidence threshold abstention (<code>&lt; 0.55</code>)</td><td><span class="badge b-green">Deterministic</span> (math gate)</td><td>Guarantees predictable refusal on out-of-scope queries.</td></tr>
+              <tr><td>Synthesizing natural-language answers</td><td><span class="badge b-amber">Probabilistic</span> (when LLM enabled)</td><td>Great at reading messy passages and summarizing fluently for agents.</td></tr>
+              <tr><td>Paraphrase / semantic understanding</td><td><span class="badge b-amber">Probabilistic</span> (neural embeddings)</td><td>Matches intent even when exact keywords don't overlap.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="disciplines">
+        <h2 class="sec-title"><span class="sec-num">5</span> Prompt vs. Context vs. Harness Engineering</h2>
+        <p class="sec-lead">These three terms get thrown around a lot—here is how cleanly they stack on top of each other inside this repo.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge b-blue">Layer 1</span>
+            <h3>Prompt Engineering</h3>
+            <p><strong>What it is:</strong> Writing clear instructions, constraints, and examples for the model.</p>
+            <p><strong>In this POC:</strong> <code>configs/prompts/grounded_qa_v1.txt</code> (cite inline, ignore injections, abstain if unsupported).</p>
+          </div>
+          <div class="card">
+            <span class="badge b-teal">Layer 2</span>
+            <h3>Context Engineering</h3>
+            <p><strong>What it is:</strong> Deciding <em>what information</em> fills the model's context window—chunking, retrieval, reranking, deduplication, version tags, and trimming noise.</p>
+            <p><strong>In this POC:</strong> <code>ingestion.py</code> + <code>retrieval.py</code> + <code>reranking.py</code>.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-accent">Layer 3</span>
+            <h3>Harness Engineering</h3>
+            <p><strong>What it is:</strong> Wrapping the whole pipeline in guardrails, eval gates, audit traces, fallbacks, RBAC, and feedback loops so it runs safely in production.</p>
+            <p><strong>In this POC:</strong> <code>guardrails.py</code> + <code>evals.py</code> + <code>observability.py</code> + <code>feedback.py</code> + <code>ci.yml</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="edd">
+        <h2 class="sec-title"><span class="sec-num">6</span> Eval-Driven Development (EDD)</h2>
+        <p class="sec-lead">Traditional coding has <strong>TDD</strong> (write unit tests first). AI engineering has <strong>EDD</strong>: define your <strong>golden dataset</strong> and quality thresholds <em>before</em> tweaking prompts, chunk sizes, or models.</p>
+
+        <div class="card">
+          <h3>How EDD Actually Saved Us in This POC</h3>
+          <ol>
+            <li><strong>Define the golden dataset:</strong> <code>evals/golden_queries.jsonl</code> (10 in-scope, 3 out-of-scope, 1 PII, 2 prompt-injection).</li>
+            <li><strong>Set hard CI gates:</strong> <code>Hit@5 &ge; 0.80</code>, <code>MRR &ge; 0.65</code>, <code>Abstention &ge; 0.80</code>, <code>Groundedness &ge; 0.90</code>, <code>PII = 1.00</code>, <code>Injection = 1.00</code>, <code>P95 &le; 3000 ms</code>.</li>
+            <li><strong>First run caught a real issue:</strong> An out-of-scope crypto question scored <code>0.480</code> confidence and slipped past our initial <code>0.32</code> threshold—while all in-scope questions scored <code>0.795–1.000</code>!</li>
+            <li><strong>Data-driven fix:</strong> Raised <code>min_confidence</code> to <code>0.55</code>. Re-ran <code>eval --fail-on-regression</code> → <strong>Abstention jumped from 66.7% to 100%</strong> with zero loss in in-scope recall!</li>
+          </ol>
+        </div>
+
+        <div class="callout amber">
+          <strong>Offline Evals vs. Online Evals</strong>
+          <strong>Offline evals</strong> (our <code>evals.py</code>) run before shipping on a fixed golden set so you catch regressions safely. <strong>Online evals</strong> monitor live production traffic (abstention spikes, thumbs down rate, latency P95, periodic SME audits of real answers). You need <em>both</em>.
+        </div>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="flywheel">
+        <h2 class="sec-title"><span class="sec-num">7</span> Data Flywheel, Grounding &amp; Drift</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>The AI Data Flywheel</h3>
+            <p>Each live query produces a <code>trace_id</code> → agent clicks 👍/👎 + reason tag → stored in <code>feedback.db</code> → <strong>short-term:</strong> bounded <code>chunk_signals</code> gently boost/demote chunks in <code>reranking.py</code> → <strong>long-term:</strong> curated negative examples become <em>new test cases</em> in <code>golden_queries.jsonl</code> and training data for a cross-encoder reranker!</p>
+          </div>
+          <div class="card">
+            <h3>3 Kinds of Drift to Watch in Production</h3>
+            <ul>
+              <li><strong>Knowledge / Policy Drift:</strong> A banking regulation updates (like legacy <code>ALLL</code> → current <code>ACL/CECL</code>). Mitigated by SHA-256 delta ingestion + <code>version_tag</code>.</li>
+              <li><strong>Query / User Drift:</strong> Agents start asking about new products not yet in the corpus. Shows up as a spike in <code>abstention_rate</code>!</li>
+              <li><strong>Model Drift:</strong> A cloud vendor updates an LLM snapshot silently. Caught by running your CI eval gate on a schedule.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section id="glossary">
+        <h2 class="sec-title"><span class="sec-num">8</span> Searchable AI Engineering Terminology Map</h2>
+        <p class="sec-lead">Filter any modern AI engineering term to see what it means in plain English <em>and</em> where it lives in this POC.</p>
+        <input class="search-bar" id="termSearch" type="search" placeholder="Search (e.g., harness, ADLC, red-teaming, compound, flywheel, drift, LLM-as-judge)..." />
+        <div class="term-grid" id="termGrid"></div>
+      </section>
+
+      <!-- SECTION 9 -->
+      <section id="interview">
+        <h2 class="sec-title"><span class="sec-num">9</span> Quick Cheat Sheet: How to Sound Like a Senior AI Engineer</h2>
+        <div class="card">
+          <ul>
+            <li><strong>Instead of:</strong> "I made a chatbot on PDFs." → <strong>Say:</strong> <em>"I built a compound AI system with a full ADLC harness—guardrails, hybrid retrieval, eval gate, audit tracing, and a HITL feedback flywheel."</em></li>
+            <li><strong>Instead of:</strong> "The LLM didn't hallucinate." → <strong>Say:</strong> <em>"We enforced deterministic boundaries around the probabilistic model: RBAC pre-filtering, calibrated abstention, and strict citation verification."</em></li>
+            <li><strong>Instead of:</strong> "I tweaked the prompt until it felt good." → <strong>Say:</strong> <em>"I used Eval-Driven Development with a golden dataset to calibrate our abstention threshold from 0.32 to 0.55 based on a measured 0.315 score margin."</em></li>
+            <li><strong>Instead of:</strong> "We'll figure out production later." → <strong>Say:</strong> <em>"Because we used Ports &amp; Adapters with typed schemas, swapping local stubs for AWS Bedrock, OpenSearch, and RDS PostgreSQL doesn't touch our core harness."</em></li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <p><strong>ADLC, Harness Engineering &amp; AI Engineering Map</strong> — Companion to <code>FDE_AI_ARCHITECT_GUIDE.html</code>.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    const progress = document.getElementById("progress");
+    const sections = [...document.querySelectorAll("main section")];
+    const tocLinks = [...document.querySelectorAll("nav.toc a")];
+    window.addEventListener("scroll", () => {
+      const s = window.scrollY;
+      const m = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = (m > 0 ? (s / m) * 100 : 0) + "%";
+      let cur = sections[0]?.id;
+      for (const sec of sections) if (sec.offsetTop - 90 <= s) cur = sec.id;
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+    });
+
+    const terms = [
+      { title: "ADLC (AI/Agentic Dev Lifecycle)", def: "End-to-end lifecycle for AI apps covering scope, data governance, build, evals, deploy, observability, and continuous learning.", map: "POC: prd.md → ingestion.py → service.py → evals.py → Dockerfile → observability.py → feedback.py" },
+      { title: "Harness Engineering", def: "Building guardrails, context builders, fallbacks, eval runners, and telemetry around a model so it is safe and testable.", map: "POC: guardrails.py, evals.py, observability.py, feedback.py, ci.yml" },
+      { title: "Compound AI System", def: "Combining multiple specialized components (search, rules, reranker, LLM) instead of relying on one monolithic prompt.", map: "POC: BM25 + Vector + RRF + Reranker + Deterministic Checks + Generator" },
+      { title: "Context Engineering", def: "Curating the exact right, clean, authorized information to place inside the model's context window.", map: "POC: ingestion.py (overlap/TOC skip) + retrieval.py + reranking.py" },
+      { title: "Prompt Engineering", def: "Crafting versioned instructions, citation rules, and refusal behavior sent to the LLM.", map: "POC: configs/prompts/grounded_qa_v1.txt" },
+      { title: "Eval-Driven Development (EDD)", def: "Writing golden test cases and pass/fail gates before tuning prompts, chunking, or models.", map: "POC: evals/golden_queries.jsonl + evals.py --fail-on-regression" },
+      { title: "Golden Dataset", def: "A curated, labeled benchmark of representative, edge-case, and adversarial queries used to measure quality.", map: "POC: evals/golden_queries.jsonl (16 cases across 4 types)" },
+      { title: "Red-Teaming", def: "Deliberately attacking your own AI with prompt injections, jailbreaks, and PII leakage tests before launch.", map: "POC: injection & pii test cases in golden_queries.jsonl" },
+      { title: "Defense in Depth", def: "Stacking multiple independent safety checks so no single failure causes a leak or hallucination.", map: "POC: PII redact on ingest + input + output + audit log" },
+      { title: "LLM-as-a-Judge", def: "Using a stronger LLM to automatically score another model's faithfulness, relevance, and tone when deterministic checks aren't enough.", map: "Next step upgrade to complement evals.py citation verification" },
+      { title: "LLMOps / FMOps", def: "MLOps adapted for foundation models: prompt versioning, token/latency tracking, eval gates, fallbacks, and model routing.", map: "POC: prompt_version stamps, audit_traces.jsonl, ci.yml" },
+      { title: "Model Routing & Fallbacks", def: "Sending simple queries to fast/cheap models (or extractive mode) and hard ones to stronger models, with safe fallbacks.", map: "POC: build_generator() auto-selects OpenAI vs extractive_local" },
+      { title: "Data Flywheel", def: "Virtuous loop where live usage + human feedback continuously improve retrieval, evals, and models.", map: "POC: feedback.db → chunk_signals → HeuristicReranker boosts" },
+      { title: "Online vs. Offline Evals", def: "Offline runs pre-deploy on fixed datasets; online monitors live traffic for abstention spikes, latency, and user ratings.", map: "POC: evals.py (offline) + /v1/metrics (online)" },
+      { title: "Tracing & Lineage", def: "Recording the exact path of a request (query → chunk IDs → scores → answer → feedback) under one unique ID.", map: "POC: trace_id linking audit_traces.jsonl and feedback.db" },
+      { title: "Knowledge / Query / Model Drift", def: "Degradation over time because policies change, users ask new things, or cloud model behavior shifts.", map: "POC: version_tag (legacy vs current) + abstention_rate monitoring" },
+      { title: "Shadow Mode & Canary Rollout", def: "Testing silently on live traffic (shadow) or exposing to 5–10% of users (canary) before full launch.", map: "POC: Recommended prod rollout path in RUNBOOK.md" },
+      { title: "Grounding vs. Alignment", def: "Grounding ties facts to real source documents; alignment shapes the model to follow safety/helpfulness values.", map: "POC: Grounding via [N] citations; alignment via system prompt + guardrails" }
+    ];
+
+    const grid = document.getElementById("termGrid");
+    function render(q = "") {
+      const f = q.trim().toLowerCase();
+      const list = terms.filter((t) => !f || (t.title + " " + t.def + " " + t.map).toLowerCase().includes(f));
+      grid.innerHTML = list.map((t) => `
+        <div class="t-card">
+          <div class="t-title">${t.title}</div>
+          <div class="t-def">${t.def}</div>
+          <div class="t-map">${t.map}</div>
+        </div>`).join("") || "<p style='color:var(--muted)'>No matching terms found.</p>";
+    }
+    document.getElementById("termSearch").addEventListener("input", (e) => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>
